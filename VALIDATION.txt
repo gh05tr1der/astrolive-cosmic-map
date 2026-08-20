@@ -1,0 +1,428 @@
+AstroLive Cosmic Map — validation output
+generated 2026-08-20 07:39 UTC
+
+############ 1. stress_test.py — bulk astronomical accuracy ############
+
+300 charts · 1940-2040 · random Indian coordinates
+
+body      max (arcsec)      mean       p99
+------------------------------------------
+Su                1.52      0.33      1.45
+Mo               10.33      2.47      9.85
+Ma                4.35      0.68      4.09
+Me                3.36      0.63      2.42
+Ju                1.51      0.40      1.42
+Ve                4.58      0.70      3.92
+Sa                1.80      0.45      1.49
+Ra                0.08      0.04      0.08
+Ke                0.08      0.04      0.08
+asc               8.09      2.65      7.82
+------------------------------------------
+sign placements disagreeing with Swiss Ephemeris:  0 / 2400
+house placements disagreeing with Swiss Ephemeris: 0 / 2400
+
+############ 2. verify.py — displayed values, in-browser, non-circular ############
+
+ITEM                                                                                                                  DISPLAYED    RECALCULATED  RESULT              METHOD
+=========================================================================================================================================================================================================
+
+=== Riya · 14/08/1996 04:32 IST · Delhi (28.6139N 77.209E) ===
+
+  [A] ASTRONOMICAL
+Julian day (UT)                                                                                                  2450309.459722  2450309.459722  MATCH               Meeus ch.7 vs swe_julday
+Lahiri ayanamsa                                                                                                        23.80984        23.80984  MATCH               fitted polynomial vs swe_get_ayanamsa_ut
+Ascendant (sidereal)                                                                                                   100.2122        100.2113  MATCH               LST/obliquity vs swe_houses_ex
+  Sun longitude                                                                                                        117.6351        117.6351  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Sun sign                                                                                                               Cancer          Cancer  MATCH               
+  Sun house                                                                                                                   1               1  MATCH               
+  Moon longitude                                                                                                       113.7554        113.7538  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Moon sign                                                                                                              Cancer          Cancer  MATCH               
+  Moon house                                                                                                                  1               1  MATCH               
+  Mars longitude                                                                                                        78.9473         78.9472  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Mars sign                                                                                                              Gemini          Gemini  MATCH               
+  Mars house                                                                                                                 12              12  MATCH               
+  Mars retrograde                                                                                                         False           False  MATCH               
+  Mercury longitude                                                                                                    143.8286        143.8286  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Mercury sign                                                                                                              Leo             Leo  MATCH               
+  Mercury house                                                                                                               2               2  MATCH               
+  Mercury retrograde                                                                                                      False           False  MATCH               
+  Jupiter longitude                                                                                                    254.6741         254.674  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Jupiter sign                                                                                                      Sagittarius     Sagittarius  MATCH               
+  Jupiter house                                                                                                               6               6  MATCH               
+  Jupiter retrograde                                                                                                       True            True  MATCH               
+  Venus longitude                                                                                                       72.0588         72.0585  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Venus sign                                                                                                             Gemini          Gemini  MATCH               
+  Venus house                                                                                                                12              12  MATCH               
+  Venus retrograde                                                                                                        False           False  MATCH               
+  Saturn longitude                                                                                                     343.0265        343.0265  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Saturn sign                                                                                                            Pisces          Pisces  MATCH               
+  Saturn house                                                                                                                9               9  MATCH               
+  Saturn retrograde                                                                                                        True            True  MATCH               
+  Rahu longitude                                                                                                       166.6612        166.6612  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Rahu sign                                                                                                               Virgo           Virgo  MATCH               
+  Rahu house                                                                                                                  3               3  MATCH               
+  Rahu retrograde                                                                                                          True            True  MATCH               
+  Ketu longitude                                                                                                       346.6612        346.6612  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Ketu sign                                                                                                              Pisces          Pisces  MATCH               
+  Ketu house                                                                                                                  9               9  MATCH               
+  Ketu retrograde                                                                                                          True            True  MATCH               
+
+  [B] RULE ENGINE
+  house 1 sign                                                                                                           Cancer          Cancer  MATCH               whole sign from independently computed ascendant
+  house 1 lord                                                                                                             Moon            Moon  MATCH               classical sign rulership
+  house 2 sign                                                                                                              Leo             Leo  MATCH               whole sign from independently computed ascendant
+  house 2 lord                                                                                                              Sun             Sun  MATCH               classical sign rulership
+  house 3 sign                                                                                                            Virgo           Virgo  MATCH               whole sign from independently computed ascendant
+  house 3 lord                                                                                                          Mercury         Mercury  MATCH               classical sign rulership
+  house 4 sign                                                                                                            Libra           Libra  MATCH               whole sign from independently computed ascendant
+  house 4 lord                                                                                                            Venus           Venus  MATCH               classical sign rulership
+  house 5 sign                                                                                                          Scorpio         Scorpio  MATCH               whole sign from independently computed ascendant
+  house 5 lord                                                                                                             Mars            Mars  MATCH               classical sign rulership
+  house 6 sign                                                                                                      Sagittarius     Sagittarius  MATCH               whole sign from independently computed ascendant
+  house 6 lord                                                                                                          Jupiter         Jupiter  MATCH               classical sign rulership
+  house 7 sign                                                                                                        Capricorn       Capricorn  MATCH               whole sign from independently computed ascendant
+  house 7 lord                                                                                                           Saturn          Saturn  MATCH               classical sign rulership
+  house 8 sign                                                                                                         Aquarius        Aquarius  MATCH               whole sign from independently computed ascendant
+  house 8 lord                                                                                                           Saturn          Saturn  MATCH               classical sign rulership
+  house 9 sign                                                                                                           Pisces          Pisces  MATCH               whole sign from independently computed ascendant
+  house 9 lord                                                                                                          Jupiter         Jupiter  MATCH               classical sign rulership
+  house 10 sign                                                                                                           Aries           Aries  MATCH               whole sign from independently computed ascendant
+  house 10 lord                                                                                                            Mars            Mars  MATCH               classical sign rulership
+  house 11 sign                                                                                                          Taurus          Taurus  MATCH               whole sign from independently computed ascendant
+  house 11 lord                                                                                                           Venus           Venus  MATCH               classical sign rulership
+  house 12 sign                                                                                                          Gemini          Gemini  MATCH               whole sign from independently computed ascendant
+  house 12 lord                                                                                                         Mercury         Mercury  MATCH               classical sign rulership
+  dasha (mahadasha)                                                                                                       Venus           Venus  MATCH               Vimshottari from independently computed Moon longitude
+  dasha (antardasha)                                                                                                     Saturn          Saturn  MATCH               
+  antardasha end (JD, ±2d)                                                                                           2461618.06      2461618.81  MATCH               Vimshottari; ±2d tolerance from Moon-model precision
+  career: bhava                                                                                                              10              10  MATCH               life-area to house mapping
+  career: sign                                                                                                            Aries           Aries  MATCH               
+  career: lord                                                                                                             Mars            Mars  MATCH               
+  career: lord's house                                                                                                       12              12  MATCH               
+  career: occupants                                                                                                          []              []  MATCH               independent occupancy scan
+  career: drishti on house                                                                                             ['Ju:5']        ['Ju:5']  MATCH               independent drishti table
+  money: bhava                                                                                                                2               2  MATCH               life-area to house mapping
+  money: sign                                                                                                               Leo             Leo  MATCH               
+  money: lord                                                                                                               Sun             Sun  MATCH               
+  money: lord's house                                                                                                         1               1  MATCH               
+  money: occupants                                                                                                       ['Me']          ['Me']  MATCH               independent occupancy scan
+  money: drishti on house                                                                                              ['Ju:9']        ['Ju:9']  MATCH               independent drishti table
+  partner: bhava                                                                                                              7               7  MATCH               life-area to house mapping
+  partner: sign                                                                                                       Capricorn       Capricorn  MATCH               
+  partner: lord                                                                                                          Saturn          Saturn  MATCH               
+  partner: lord's house                                                                                                       9               9  MATCH               
+  partner: occupants                                                                                                         []              []  MATCH               independent occupancy scan
+  partner: drishti on house                                                                                    ['Ma:8', 'Mo:7', 'Su:7']['Ma:8', 'Mo:7', 'Su:7']  MATCH               independent drishti table
+  home: bhava                                                                                                                 4               4  MATCH               life-area to house mapping
+  home: sign                                                                                                              Libra           Libra  MATCH               
+  home: lord                                                                                                              Venus           Venus  MATCH               
+  home: lord's house                                                                                                         12              12  MATCH               
+  home: occupants                                                                                                            []              []  MATCH               independent occupancy scan
+  home: drishti on house                                                                                                     []              []  MATCH               independent drishti table
+
+  [C] DISPLAYED EVENTS
+  Ketu meets your natal Mercury                                                                                     2460930.545     2460930.546  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter enters your 1st house                                                                                     2460967.097     2460967.096  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter enters your 12th house                                                                                    2461014.996     2461014.997  MATCH               independent bisection on Swiss Ephemeris
+  Saturn meets your natal Saturn                                                                                    2461145.354     2461145.354  MATCH               independent bisection on Swiss Ephemeris
+  Saturn meets your natal Ketu                                                                                      2461177.825     2461177.825  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 1st house                                                                                 2461193.347     2461193.347  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter meets your natal Moon                                                                                     2461305.824     2461305.817  MATCH               independent bisection on Swiss Ephemeris
+  Saturn meets your natal Ketu                                                                                      2461323.209      2461323.21  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter meets your natal Sun                                                                                      2461327.994     2461327.996  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter enters your 2nd house                                                                                     2461344.771     2461344.772  MATCH               independent bisection on Swiss Ephemeris
+  Rahu enters your 7th house                                                                                         2461380.21      2461380.21  MATCH               independent bisection on Swiss Ephemeris
+  Ketu enters your 1st house                                                                                         2461380.21      2461380.21  MATCH               independent bisection on Swiss Ephemeris
+  Ketu meets your natal Sun                                                                                         2461424.837     2461424.837  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 1st house                                                                                 2461430.337     2461430.335  MATCH               independent bisection on Swiss Ephemeris
+  Saturn meets your natal Ketu                                                                                      2461444.541      2461444.54  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter meets your natal Sun                                                                                       2461448.77     2461448.769  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter meets your natal Moon                                                                                     2461483.248     2461483.266  MATCH               independent bisection on Swiss Ephemeris
+  Ketu meets your natal Moon                                                                                        2461498.051     2461498.081  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter meets your natal Moon                                                                                     2461534.351     2461534.332  MATCH               independent bisection on Swiss Ephemeris
+  Saturn enters your 10th house                                                                                       2461559.5     2461559.499  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter meets your natal Sun                                                                                      2461567.903     2461567.904  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 2nd house                                                                                 2461582.491     2461582.492  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter meets your natal Mercury                                                                                  2461698.527     2461698.528  MATCH               independent bisection on Swiss Ephemeris
+  Saturn enters your 9th house                                                                                      2461698.568     2461698.571  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter enters your 3rd house                                                                                     2461736.051     2461736.052  MATCH               independent bisection on Swiss Ephemeris
+  Saturn returns to your 10th house                                                                                 2461825.081     2461825.079  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 2nd house                                                                                 2461830.076     2461830.075  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter meets your natal Mercury                                                                                  2461886.362     2461886.362  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter meets your natal Mercury                                                                                  2461924.477     2461924.478  MATCH               independent bisection on Swiss Ephemeris
+  Rahu enters your 6th house                                                                                        2461946.333     2461946.333  MATCH               independent bisection on Swiss Ephemeris
+  Ketu enters your 12th house                                                                                       2461946.333     2461946.333  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 3rd house                                                                                 2461976.921     2461976.921  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter meets your natal Rahu                                                                                     2462059.092     2462059.093  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter enters your 4th house                                                                                     2462131.839      2462131.84  MATCH               independent bisection on Swiss Ephemeris
+  Ketu meets your natal Mars                                                                                        2462154.905     2462154.907  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 3rd house                                                                                 2462224.877     2462224.877  MATCH               independent bisection on Swiss Ephemeris
+  Rahu meets your natal Jupiter                                                                                     2462235.544     2462235.546  MATCH               independent bisection on Swiss Ephemeris
+  Ketu meets your natal Venus                                                                                       2462284.897     2462284.903  MATCH               independent bisection on Swiss Ephemeris
+  Saturn enters your 11th house                                                                                     2462356.794     2462356.795  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 4th house                                                                                 2462373.313     2462373.313  MATCH               independent bisection on Swiss Ephemeris
+
+  [C] completeness cross-check — displayed 40, independent day-resolution scan found 40; missed 0, spurious 0
+
+=== Arjun · 02/03/1988 21:15 IST · Chennai (13.0827N 80.2707E) ===
+
+  [A] ASTRONOMICAL
+Julian day (UT)                                                                                                   2447223.15625   2447223.15625  MATCH               Meeus ch.7 vs swe_julday
+Lahiri ayanamsa                                                                                                        23.69181        23.69181  MATCH               fitted polynomial vs swe_get_ayanamsa_ut
+Ascendant (sidereal)                                                                                                   182.9863        182.9864  MATCH               LST/obliquity vs swe_houses_ex
+  Sun longitude                                                                                                        318.5929        318.5931  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Sun sign                                                                                                             Aquarius        Aquarius  MATCH               
+  Sun house                                                                                                                   5               5  MATCH               
+  Moon longitude                                                                                                       127.6121        127.6116  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Moon sign                                                                                                                 Leo             Leo  MATCH               
+  Moon house                                                                                                                 11              11  MATCH               
+  Mars longitude                                                                                                       252.5281        252.5283  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Mars sign                                                                                                         Sagittarius     Sagittarius  MATCH               
+  Mars house                                                                                                                  3               3  MATCH               
+  Mars retrograde                                                                                                         False           False  MATCH               
+  Mercury longitude                                                                                                    292.0165        292.0163  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Mercury sign                                                                                                        Capricorn       Capricorn  MATCH               
+  Mercury house                                                                                                               4               4  MATCH               
+  Mercury retrograde                                                                                                      False           False  MATCH               
+  Jupiter longitude                                                                                                       5.081          5.0811  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Jupiter sign                                                                                                            Aries           Aries  MATCH               
+  Jupiter house                                                                                                               7               7  MATCH               
+  Jupiter retrograde                                                                                                      False           False  MATCH               
+  Venus longitude                                                                                                        2.0453          2.0456  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Venus sign                                                                                                              Aries           Aries  MATCH               
+  Venus house                                                                                                                 7               7  MATCH               
+  Venus retrograde                                                                                                        False           False  MATCH               
+  Saturn longitude                                                                                                     247.6054        247.6052  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Saturn sign                                                                                                       Sagittarius     Sagittarius  MATCH               
+  Saturn house                                                                                                                3               3  MATCH               
+  Saturn retrograde                                                                                                       False           False  MATCH               
+  Rahu longitude                                                                                                       330.2106        330.2106  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Rahu sign                                                                                                              Pisces          Pisces  MATCH               
+  Rahu house                                                                                                                  6               6  MATCH               
+  Rahu retrograde                                                                                                          True            True  MATCH               
+  Ketu longitude                                                                                                       150.2106        150.2106  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Ketu sign                                                                                                               Virgo           Virgo  MATCH               
+  Ketu house                                                                                                                 12              12  MATCH               
+  Ketu retrograde                                                                                                          True            True  MATCH               
+
+  [B] RULE ENGINE
+  house 1 sign                                                                                                            Libra           Libra  MATCH               whole sign from independently computed ascendant
+  house 1 lord                                                                                                            Venus           Venus  MATCH               classical sign rulership
+  house 2 sign                                                                                                          Scorpio         Scorpio  MATCH               whole sign from independently computed ascendant
+  house 2 lord                                                                                                             Mars            Mars  MATCH               classical sign rulership
+  house 3 sign                                                                                                      Sagittarius     Sagittarius  MATCH               whole sign from independently computed ascendant
+  house 3 lord                                                                                                          Jupiter         Jupiter  MATCH               classical sign rulership
+  house 4 sign                                                                                                        Capricorn       Capricorn  MATCH               whole sign from independently computed ascendant
+  house 4 lord                                                                                                           Saturn          Saturn  MATCH               classical sign rulership
+  house 5 sign                                                                                                         Aquarius        Aquarius  MATCH               whole sign from independently computed ascendant
+  house 5 lord                                                                                                           Saturn          Saturn  MATCH               classical sign rulership
+  house 6 sign                                                                                                           Pisces          Pisces  MATCH               whole sign from independently computed ascendant
+  house 6 lord                                                                                                          Jupiter         Jupiter  MATCH               classical sign rulership
+  house 7 sign                                                                                                            Aries           Aries  MATCH               whole sign from independently computed ascendant
+  house 7 lord                                                                                                             Mars            Mars  MATCH               classical sign rulership
+  house 8 sign                                                                                                           Taurus          Taurus  MATCH               whole sign from independently computed ascendant
+  house 8 lord                                                                                                            Venus           Venus  MATCH               classical sign rulership
+  house 9 sign                                                                                                           Gemini          Gemini  MATCH               whole sign from independently computed ascendant
+  house 9 lord                                                                                                          Mercury         Mercury  MATCH               classical sign rulership
+  house 10 sign                                                                                                          Cancer          Cancer  MATCH               whole sign from independently computed ascendant
+  house 10 lord                                                                                                            Moon            Moon  MATCH               classical sign rulership
+  house 11 sign                                                                                                             Leo             Leo  MATCH               whole sign from independently computed ascendant
+  house 11 lord                                                                                                             Sun             Sun  MATCH               classical sign rulership
+  house 12 sign                                                                                                           Virgo           Virgo  MATCH               whole sign from independently computed ascendant
+  house 12 lord                                                                                                         Mercury         Mercury  MATCH               classical sign rulership
+  dasha (mahadasha)                                                                                                        Moon            Moon  MATCH               Vimshottari from independently computed Moon longitude
+  dasha (antardasha)                                                                                                      Venus           Venus  MATCH               
+  antardasha end (JD, ±2d)                                                                                           2461286.33      2461286.42  MATCH               Vimshottari; ±2d tolerance from Moon-model precision
+  career: bhava                                                                                                              10              10  MATCH               life-area to house mapping
+  career: sign                                                                                                           Cancer          Cancer  MATCH               
+  career: lord                                                                                                             Moon            Moon  MATCH               
+  career: lord's house                                                                                                       11              11  MATCH               
+  career: occupants                                                                                                          []              []  MATCH               independent occupancy scan
+  career: drishti on house                                                                                     ['Ma:8', 'Me:7']['Ma:8', 'Me:7']  MATCH               independent drishti table
+  money: bhava                                                                                                                2               2  MATCH               life-area to house mapping
+  money: sign                                                                                                           Scorpio         Scorpio  MATCH               
+  money: lord                                                                                                              Mars            Mars  MATCH               
+  money: lord's house                                                                                                         3               3  MATCH               
+  money: occupants                                                                                                           []              []  MATCH               independent occupancy scan
+  money: drishti on house                                                                                                    []              []  MATCH               independent drishti table
+  partner: bhava                                                                                                              7               7  MATCH               life-area to house mapping
+  partner: sign                                                                                                           Aries           Aries  MATCH               
+  partner: lord                                                                                                            Mars            Mars  MATCH               
+  partner: lord's house                                                                                                       3               3  MATCH               
+  partner: occupants                                                                                               ['Ju', 'Ve']    ['Ju', 'Ve']  MATCH               independent occupancy scan
+  partner: drishti on house                                                                                                  []              []  MATCH               independent drishti table
+  home: bhava                                                                                                                 4               4  MATCH               life-area to house mapping
+  home: sign                                                                                                          Capricorn       Capricorn  MATCH               
+  home: lord                                                                                                             Saturn          Saturn  MATCH               
+  home: lord's house                                                                                                          3               3  MATCH               
+  home: occupants                                                                                                        ['Me']          ['Me']  MATCH               independent occupancy scan
+  home: drishti on house                                                                                                     []              []  MATCH               independent drishti table
+
+  [C] DISPLAYED EVENTS
+  Jupiter enters your 10th house                                                                                    2460967.097     2460967.096  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter enters your 9th house                                                                                     2461014.996     2461014.997  MATCH               independent bisection on Swiss Ephemeris
+  Rahu meets your natal Sun                                                                                         2461029.347     2461029.343  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 10th house                                                                                2461193.347     2461193.347  MATCH               independent bisection on Swiss Ephemeris
+  Ketu meets your natal Moon                                                                                        2461236.564     2461236.573  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter enters your 11th house                                                                                    2461344.771     2461344.772  MATCH               independent bisection on Swiss Ephemeris
+  Rahu enters your 4th house                                                                                         2461380.21      2461380.21  MATCH               independent bisection on Swiss Ephemeris
+  Ketu enters your 10th house                                                                                        2461380.21      2461380.21  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 10th house                                                                                2461430.337     2461430.335  MATCH               independent bisection on Swiss Ephemeris
+  Rahu meets your natal Mercury                                                                                     2461530.865     2461530.869  MATCH               independent bisection on Swiss Ephemeris
+  Saturn enters your 7th house                                                                                        2461559.5     2461559.499  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 11th house                                                                                2461582.491     2461582.492  MATCH               independent bisection on Swiss Ephemeris
+  Saturn meets your natal Venus                                                                                     2461583.613     2461583.615  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter meets your natal Moon                                                                                     2461621.657     2461621.656  MATCH               independent bisection on Swiss Ephemeris
+  Saturn meets your natal Venus                                                                                     2461671.497     2461671.496  MATCH               independent bisection on Swiss Ephemeris
+  Saturn enters your 6th house                                                                                      2461698.568     2461698.571  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter enters your 12th house                                                                                    2461736.051     2461736.052  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter meets your natal Ketu                                                                                     2461737.683     2461737.685  MATCH               independent bisection on Swiss Ephemeris
+  Saturn returns to your 7th house                                                                                  2461825.081     2461825.079  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter meets your natal Ketu                                                                                     2461828.337     2461828.336  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 11th house                                                                                2461830.076     2461830.075  MATCH               independent bisection on Swiss Ephemeris
+  Saturn meets your natal Venus                                                                                     2461844.348     2461844.349  MATCH               independent bisection on Swiss Ephemeris
+  Saturn meets your natal Jupiter                                                                                   2461869.413     2461869.412  MATCH               independent bisection on Swiss Ephemeris
+  Rahu enters your 3rd house                                                                                        2461946.333     2461946.333  MATCH               independent bisection on Swiss Ephemeris
+  Ketu enters your 9th house                                                                                        2461946.333     2461946.333  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 12th house                                                                                2461976.921     2461976.921  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter meets your natal Ketu                                                                                     2461978.171     2461978.172  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter enters your 1st house                                                                                     2462131.839      2462131.84  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 12th house                                                                                2462224.877     2462224.877  MATCH               independent bisection on Swiss Ephemeris
+  Rahu meets your natal Mars                                                                                        2462276.042     2462276.038  MATCH               independent bisection on Swiss Ephemeris
+  Saturn enters your 8th house                                                                                      2462356.794     2462356.795  MATCH               independent bisection on Swiss Ephemeris
+  Rahu meets your natal Saturn                                                                                      2462368.937      2462368.94  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 1st house                                                                                 2462373.313     2462373.313  MATCH               independent bisection on Swiss Ephemeris
+
+  [C] completeness cross-check — displayed 33, independent day-resolution scan found 33; missed 0, spurious 0
+
+=== Nisha · 27/11/2003 12:05 IST · Kolkata (22.5726N 88.3639E) ===
+
+  [A] ASTRONOMICAL
+Julian day (UT)                                                                                                  2452970.774306  2452970.774306  MATCH               Meeus ch.7 vs swe_julday
+Lahiri ayanamsa                                                                                                        23.91162        23.91162  MATCH               fitted polynomial vs swe_get_ayanamsa_ut
+Ascendant (sidereal)                                                                                                   313.6178        313.6165  MATCH               LST/obliquity vs swe_houses_ex
+  Sun longitude                                                                                                        220.6808        220.6807  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Sun sign                                                                                                              Scorpio         Scorpio  MATCH               
+  Sun house                                                                                                                  10              10  MATCH               
+  Moon longitude                                                                                                       267.0083        267.0087  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Moon sign                                                                                                         Sagittarius     Sagittarius  MATCH               
+  Moon house                                                                                                                 11              11  MATCH               
+  Mars longitude                                                                                                       325.4305        325.4302  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Mars sign                                                                                                            Aquarius        Aquarius  MATCH               
+  Mars house                                                                                                                  1               1  MATCH               
+  Mars retrograde                                                                                                         False           False  MATCH               
+  Mercury longitude                                                                                                    238.3427        238.3424  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Mercury sign                                                                                                          Scorpio         Scorpio  MATCH               
+  Mercury house                                                                                                              10              10  MATCH               
+  Mercury retrograde                                                                                                      False           False  MATCH               
+  Jupiter longitude                                                                                                    142.8205        142.8206  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Jupiter sign                                                                                                              Leo             Leo  MATCH               
+  Jupiter house                                                                                                               7               7  MATCH               
+  Jupiter retrograde                                                                                                      False           False  MATCH               
+  Venus longitude                                                                                                      246.3748        246.3747  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Venus sign                                                                                                        Sagittarius     Sagittarius  MATCH               
+  Venus house                                                                                                                11              11  MATCH               
+  Venus retrograde                                                                                                        False           False  MATCH               
+  Saturn longitude                                                                                                      78.3936         78.3937  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Saturn sign                                                                                                            Gemini          Gemini  MATCH               
+  Saturn house                                                                                                                5               5  MATCH               
+  Saturn retrograde                                                                                                        True            True  MATCH               
+  Rahu longitude                                                                                                        25.6328         25.6328  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Rahu sign                                                                                                               Aries           Aries  MATCH               
+  Rahu house                                                                                                                  3               3  MATCH               
+  Rahu retrograde                                                                                                          True            True  MATCH               
+  Ketu longitude                                                                                                       205.6328        205.6328  MATCH               VSOP87D/ELP-2000 vs Swiss Ephemeris
+  Ketu sign                                                                                                               Libra           Libra  MATCH               
+  Ketu house                                                                                                                  9               9  MATCH               
+  Ketu retrograde                                                                                                          True            True  MATCH               
+
+  [B] RULE ENGINE
+  house 1 sign                                                                                                         Aquarius        Aquarius  MATCH               whole sign from independently computed ascendant
+  house 1 lord                                                                                                           Saturn          Saturn  MATCH               classical sign rulership
+  house 2 sign                                                                                                           Pisces          Pisces  MATCH               whole sign from independently computed ascendant
+  house 2 lord                                                                                                          Jupiter         Jupiter  MATCH               classical sign rulership
+  house 3 sign                                                                                                            Aries           Aries  MATCH               whole sign from independently computed ascendant
+  house 3 lord                                                                                                             Mars            Mars  MATCH               classical sign rulership
+  house 4 sign                                                                                                           Taurus          Taurus  MATCH               whole sign from independently computed ascendant
+  house 4 lord                                                                                                            Venus           Venus  MATCH               classical sign rulership
+  house 5 sign                                                                                                           Gemini          Gemini  MATCH               whole sign from independently computed ascendant
+  house 5 lord                                                                                                          Mercury         Mercury  MATCH               classical sign rulership
+  house 6 sign                                                                                                           Cancer          Cancer  MATCH               whole sign from independently computed ascendant
+  house 6 lord                                                                                                             Moon            Moon  MATCH               classical sign rulership
+  house 7 sign                                                                                                              Leo             Leo  MATCH               whole sign from independently computed ascendant
+  house 7 lord                                                                                                              Sun             Sun  MATCH               classical sign rulership
+  house 8 sign                                                                                                            Virgo           Virgo  MATCH               whole sign from independently computed ascendant
+  house 8 lord                                                                                                          Mercury         Mercury  MATCH               classical sign rulership
+  house 9 sign                                                                                                            Libra           Libra  MATCH               whole sign from independently computed ascendant
+  house 9 lord                                                                                                            Venus           Venus  MATCH               classical sign rulership
+  house 10 sign                                                                                                         Scorpio         Scorpio  MATCH               whole sign from independently computed ascendant
+  house 10 lord                                                                                                            Mars            Mars  MATCH               classical sign rulership
+  house 11 sign                                                                                                     Sagittarius     Sagittarius  MATCH               whole sign from independently computed ascendant
+  house 11 lord                                                                                                         Jupiter         Jupiter  MATCH               classical sign rulership
+  house 12 sign                                                                                                       Capricorn       Capricorn  MATCH               whole sign from independently computed ascendant
+  house 12 lord                                                                                                          Saturn          Saturn  MATCH               classical sign rulership
+  dasha (mahadasha)                                                                                                        Mars            Mars  MATCH               Vimshottari from independently computed Moon longitude
+  dasha (antardasha)                                                                                                       Moon            Moon  MATCH               
+  antardasha end (JD, ±2d)                                                                                            2461315.2      2461315.13  MATCH               Vimshottari; ±2d tolerance from Moon-model precision
+  career: bhava                                                                                                              10              10  MATCH               life-area to house mapping
+  career: sign                                                                                                          Scorpio         Scorpio  MATCH               
+  career: lord                                                                                                             Mars            Mars  MATCH               
+  career: lord's house                                                                                                        1               1  MATCH               
+  career: occupants                                                                                                ['Me', 'Su']    ['Me', 'Su']  MATCH               independent occupancy scan
+  career: drishti on house                                                                                                   []              []  MATCH               independent drishti table
+  money: bhava                                                                                                                2               2  MATCH               life-area to house mapping
+  money: sign                                                                                                            Pisces          Pisces  MATCH               
+  money: lord                                                                                                           Jupiter         Jupiter  MATCH               
+  money: lord's house                                                                                                         7               7  MATCH               
+  money: occupants                                                                                                           []              []  MATCH               independent occupancy scan
+  money: drishti on house                                                                                             ['Sa:10']       ['Sa:10']  MATCH               independent drishti table
+  partner: bhava                                                                                                              7               7  MATCH               life-area to house mapping
+  partner: sign                                                                                                             Leo             Leo  MATCH               
+  partner: lord                                                                                                             Sun             Sun  MATCH               
+  partner: lord's house                                                                                                      10              10  MATCH               
+  partner: occupants                                                                                                     ['Ju']          ['Ju']  MATCH               independent occupancy scan
+  partner: drishti on house                                                                                    ['Ma:7', 'Sa:3']['Ma:7', 'Sa:3']  MATCH               independent drishti table
+  home: bhava                                                                                                                 4               4  MATCH               life-area to house mapping
+  home: sign                                                                                                             Taurus          Taurus  MATCH               
+  home: lord                                                                                                              Venus           Venus  MATCH               
+  home: lord's house                                                                                                         11              11  MATCH               
+  home: occupants                                                                                                            []              []  MATCH               independent occupancy scan
+  home: drishti on house                                                                                       ['Ma:4', 'Me:7', 'Su:7']['Ma:4', 'Me:7', 'Su:7']  MATCH               independent drishti table
+
+  [C] DISPLAYED EVENTS
+  Ketu meets your natal Jupiter                                                                                      2460949.57     2460949.568  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter enters your 6th house                                                                                     2460967.097     2460967.096  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter enters your 5th house                                                                                     2461014.996     2461014.997  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 6th house                                                                                 2461193.347     2461193.347  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter enters your 7th house                                                                                     2461344.771     2461344.772  MATCH               independent bisection on Swiss Ephemeris
+  Rahu enters your 12th house                                                                                        2461380.21      2461380.21  MATCH               independent bisection on Swiss Ephemeris
+  Ketu enters your 6th house                                                                                         2461380.21      2461380.21  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 6th house                                                                                 2461430.337     2461430.335  MATCH               independent bisection on Swiss Ephemeris
+  Saturn enters your 3rd house                                                                                        2461559.5     2461559.499  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 7th house                                                                                 2461582.491     2461582.492  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter meets your natal Jupiter                                                                                  2461693.332     2461693.334  MATCH               independent bisection on Swiss Ephemeris
+  Saturn enters your 2nd house                                                                                      2461698.568     2461698.571  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter enters your 8th house                                                                                     2461736.051     2461736.052  MATCH               independent bisection on Swiss Ephemeris
+  Saturn returns to your 3rd house                                                                                  2461825.081     2461825.079  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 7th house                                                                                 2461830.076     2461830.075  MATCH               independent bisection on Swiss Ephemeris
+  Rahu enters your 11th house                                                                                       2461946.333     2461946.333  MATCH               independent bisection on Swiss Ephemeris
+  Ketu enters your 5th house                                                                                        2461946.333     2461946.333  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 8th house                                                                                 2461976.921     2461976.921  MATCH               independent bisection on Swiss Ephemeris
+  Rahu meets your natal Moon                                                                                        2462002.788     2462002.781  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter enters your 9th house                                                                                     2462131.839      2462131.84  MATCH               independent bisection on Swiss Ephemeris
+  Ketu meets your natal Saturn                                                                                      2462165.354     2462165.353  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 8th house                                                                                 2462224.877     2462224.877  MATCH               independent bisection on Swiss Ephemeris
+  Saturn meets your natal Rahu                                                                                      2462305.097     2462305.098  MATCH               independent bisection on Swiss Ephemeris
+  Saturn enters your 4th house                                                                                      2462356.794     2462356.795  MATCH               independent bisection on Swiss Ephemeris
+  Jupiter returns to your 9th house                                                                                 2462373.313     2462373.313  MATCH               independent bisection on Swiss Ephemeris
+  Rahu meets your natal Venus                                                                                       2462392.159     2462392.162  MATCH               independent bisection on Swiss Ephemeris
+
+  [C] completeness cross-check — displayed 26, independent day-resolution scan found 26; missed 0, spurious 0
+=========================================================================================================================================================================================================
+  [A] astronomical        111 checks · 0 mismatches
+  [B] rule engine         153 checks · 0 mismatches
+  [C] displayed events     99 checks · 0 mismatches
+  TOTAL                     363 checks · 0 mismatches
+  JS runtime errors: none
+
+Not covered by this script: interpretation text, comprehension, business impact.

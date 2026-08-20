@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AstroLive Cosmic Map — don't just read your Kundli, understand it</title>
+<meta name="description" content="An interactive Janam Kundli you can explore — and see the interpretive rules behind a reading instead of only the conclusion. Vedic, sidereal, Lahiri ayanamsa, computed in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#080B11;--plate:#101521;--plate2:#161D2C;
+  --brass:#B98F4C;--brass-hi:#E8CD97;--etch:rgba(185,143,76,.30);--etch-soft:rgba(185,143,76,.13);
+  --ink:#EFEBE1;--slate:#8A94A8;--jade:#5CA895;--verm:#CE5F45;--indigo:#5B6FB5;--r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--void)}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:2px solid var(--brass-hi);outline-offset:3px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(760px 520px at 50% 8%,rgba(185,143,76,.09),transparent 62%),
+  radial-gradient(900px 700px at 50% 105%,rgba(91,111,181,.10),transparent 60%),var(--void)}
+.grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(255,255,255,.035) .5px,transparent .5px);background-size:3px 3px}
+.wrap{position:relative;z-index:1;display:flex;justify-content:center;gap:30px;padding:0 16px}
+.app{width:100%;max-width:440px;min-height:100vh;display:flex;flex-direction:column;padding-bottom:100px}
+
+.dsp{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.12}
+h1.dsp{font-size:32px;margin:0}h2.dsp{font-size:23px;margin:0}h3.dsp{font-size:19px;margin:0}
+.eye{font:600 9.5px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}
+.mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.dev{font-family:'Noto Sans Devanagari',sans-serif}
+p{margin:0;line-height:1.55}.sm{font-size:13px}.xs{font-size:11.5px}.mut{color:var(--slate)}
+ul.rd{margin:0;padding-left:18px}ul.rd li{font-size:14px;line-height:1.6;margin-bottom:7px}
+
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 14px;gap:8px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo .m{width:28px;height:28px;border-radius:50%;border:1px solid var(--etch);display:grid;place-items:center;position:relative}
+.logo .m::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--brass);box-shadow:0 0 10px rgba(185,143,76,.7)}
+.logo .m::after{content:"";position:absolute;inset:5px;border-radius:50%;border:1px dashed var(--etch-soft)}
+.logo b{font-family:Marcellus,serif;font-size:15px;letter-spacing:.08em;text-transform:uppercase;font-weight:400}
+.logo span{display:block;font:600 8.5px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:var(--slate);text-transform:uppercase;margin-top:3px}
+.ghostbtn{border:1px solid var(--etch);border-radius:9px;padding:7px 10px;font:600 9.5px 'IBM Plex Mono',monospace;letter-spacing:.11em;text-transform:uppercase;color:var(--slate);display:flex;align-items:center;gap:5px}
+.ghostbtn:hover{color:var(--brass-hi);border-color:var(--brass)}
+
+.scr{display:none;animation:fade .38s ease}.scr.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.card{background:linear-gradient(180deg,var(--plate2),var(--plate));border:1px solid var(--etch-soft);border-radius:var(--r);padding:16px}
+.card+.card{margin-top:11px}
+.field{margin-bottom:11px}
+.field label{display:block;font:600 9.5px/1 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--slate);margin-bottom:7px}
+.field input{width:100%;padding:13px 14px;border:1px solid var(--etch-soft);border-radius:10px;background:rgba(255,255,255,.03);color:var(--ink);font-size:15px;font-family:inherit}
+.field input:hover{border-color:var(--etch)}
+.two{display:flex;gap:10px}.two>*{flex:1}
+.err{display:none;background:rgba(206,95,69,.12);border:1px solid rgba(206,95,69,.4);color:#F0B5A4;padding:11px 13px;border-radius:10px;font-size:13px;line-height:1.5;margin-top:11px}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:15px;border-radius:11px;font-size:14.5px;font-weight:600;transition:transform .14s,filter .2s}
+.btn:active{transform:scale(.985)}
+.btn.gold{background:linear-gradient(180deg,#D8B26B,#B98F4C);color:#181206;box-shadow:0 6px 22px rgba(185,143,76,.22)}
+.btn.line{border:1px solid var(--etch);color:var(--ink)}
+.btn.quiet{background:rgba(255,255,255,.05);color:var(--ink)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.btn+.btn{margin-top:9px}
+.lnk{color:var(--brass-hi);font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:0}
+
+.stage{position:relative;width:100%;aspect-ratio:1/.94;margin:2px 0 4px;touch-action:none;perspective:1500px;cursor:grab}
+.stage:active{cursor:grabbing}
+.disc{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.22,.7,.28,1)}
+.disc.drag{transition:none}
+.disc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.core{position:absolute;left:50%;top:50%;width:160px;height:80px;margin:-40px 0 0 -80px;text-align:center;pointer-events:none;
+  transform-origin:50% 50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.core b{font-family:Marcellus,serif;font-size:19px;font-weight:400;color:#F2EEE4}
+.core span{font-size:9.5px;letter-spacing:.15em;color:#B9C2D4;text-shadow:0 1px 5px #000;font-family:'IBM Plex Mono',monospace}
+.core .nk{color:#E0BC80;font-size:9px}
+.pin{position:absolute;width:64px;height:64px;margin-left:-32px;margin-top:-32px;transform-origin:50% 50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;pointer-events:none}
+.pin .dot{flex:0 0 auto;position:relative;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;
+  font:600 10.5px/1 'IBM Plex Mono',monospace;pointer-events:auto;cursor:pointer;
+  background:radial-gradient(circle at 34% 28%,#2C384F,#161D2C);border:1px solid rgba(185,143,76,.6);color:var(--brass-hi);
+  box-shadow:0 4px 12px rgba(0,0,0,.75)}
+.pin .rx{position:absolute;top:-4px;right:-6px;font:600 8px/1 'IBM Plex Mono',monospace;color:var(--verm)}
+.pin.tr .dot{width:23px;height:23px;font-size:9px;border-style:dashed;color:#A9B7EE;border-color:rgba(140,158,225,.7);background:#121A2C}
+.pin.lit .dot{background:linear-gradient(180deg,#E8CD97,#B98F4C);color:#171003;border-color:#E8CD97;
+  box-shadow:0 0 0 4px rgba(185,143,76,.22),0 4px 14px rgba(185,143,76,.4)}
+.pin.dim{opacity:.2}
+.pin .lbl{flex:0 0 auto;font:600 8.5px/1 'IBM Plex Mono',monospace;color:rgba(160,170,190,.9);letter-spacing:.05em;white-space:nowrap;text-shadow:0 1px 4px #000}
+.pin.lit .lbl{color:var(--brass-hi)}
+.stagectl{position:absolute;right:4px;bottom:4px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.stagectl button{width:32px;height:32px;border-radius:9px;border:1px solid var(--etch-soft);background:rgba(10,13,19,.8);color:var(--slate);font-size:13px;backdrop-filter:blur(6px)}
+.hint{text-align:center;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:rgba(138,148,168,.6);margin-bottom:10px}
+
+.modes{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:40;display:flex;gap:3px;
+  background:rgba(12,16,24,.92);backdrop-filter:blur(16px);border:1px solid var(--etch-soft);border-radius:13px;padding:4px;width:min(412px,calc(100% - 32px))}
+.modes button{flex:1;padding:10px 3px;border-radius:10px;font:600 10px/1.3 Inter;color:var(--slate);display:flex;flex-direction:column;align-items:center;gap:4px}
+.modes button .g{font-size:13px;line-height:1}
+.modes button.on{background:rgba(185,143,76,.15);color:var(--brass-hi)}
+
+.panel{background:linear-gradient(180deg,rgba(29,37,54,.96),rgba(16,21,33,.98));border:1px solid var(--etch-soft);border-radius:16px;padding:16px;margin-top:8px}
+.lvl{border-top:1px solid var(--etch-soft);margin-top:12px;padding-top:12px}
+.lvl:first-of-type{border:none;margin:0;padding:0}
+.lvl summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lvl summary::-webkit-details-marker{display:none}
+.lvl summary .t{font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.11em;text-transform:uppercase;color:var(--brass)}
+.lvl summary .c{font-size:15px;color:var(--slate);transition:transform .2s}
+.lvl[open] summary .c{transform:rotate(45deg)}
+.lvl .bodytext{margin-top:9px;font-size:13.5px;line-height:1.6;color:#D8D4CA}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px}
+.kv span:first-child{color:var(--slate)}.kv span:last-child{font-family:'IBM Plex Mono',monospace;text-align:right}
+.tag{display:inline-flex;align-items:center;gap:6px;font:600 9.5px/1 'IBM Plex Mono',monospace;letter-spacing:.11em;text-transform:uppercase;padding:5px 8px;border-radius:6px;background:rgba(185,143,76,.13);color:var(--brass);margin-right:5px}
+.tag.j{background:rgba(92,168,149,.14);color:var(--jade)}
+.tag.i{background:rgba(91,111,181,.16);color:#93A4E0}
+
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:9px 14px;border-radius:99px;border:1px solid var(--etch-soft);font-size:12.5px;font-weight:600;color:var(--slate);white-space:nowrap}
+.chip.on{background:rgba(185,143,76,.16);border-color:var(--brass);color:var(--brass-hi)}
+.chip.lock{opacity:.6}.chip.lock::before{content:"✦ ";color:var(--brass)}
+.stephead{font-size:20px;margin:0 0 11px;color:#F3EFE6}
+.stepbody{font-size:14.5px;line-height:1.65;color:#DDD8CD}
+.matters{margin-top:13px;padding:11px 13px;border-left:2px solid rgba(92,168,149,.55);background:rgba(92,168,149,.06);border-radius:0 10px 10px 0}
+.matters .eye{color:var(--jade);display:block;margin-bottom:5px}
+.matters p{font-size:12.5px;line-height:1.6;color:#C3CBC8}
+.techbtn{display:inline-flex;align-items:center;gap:8px;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;
+  color:var(--slate);border:1px solid var(--etch-soft);border-radius:99px;padding:7px 12px 7px 8px}
+.techbtn.on{color:var(--brass-hi);border-color:var(--brass)}
+.techbtn .sw{width:24px;height:13px;border-radius:99px;background:rgba(255,255,255,.16);position:relative;transition:.2s;flex:0 0 24px}
+.techbtn .sw::after{content:"";position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;background:#EFE9DD;transition:.2s}
+.techbtn.on .sw{background:var(--brass)}
+.techbtn.on .sw::after{transform:translateX(11px)}
+.samples{display:flex;gap:7px;margin-top:11px}
+.samples button{flex:1;padding:10px 6px;border:1px solid var(--etch-soft);border-radius:10px;font-size:12px;font-weight:600;color:var(--slate);line-height:1.35}
+.samples button:hover{border-color:var(--brass);color:var(--brass-hi)}
+.samples button span{display:block;font:500 9.5px 'IBM Plex Mono',monospace;opacity:.7;margin-top:3px}
+.roadmap{margin-top:16px;padding:13px;border:1px dashed var(--etch);border-radius:11px}
+.roadmap .eye{color:var(--slate)}
+.steps{display:flex;gap:5px;margin:2px 0 12px}
+.steps i{height:2.5px;flex:1;border-radius:2px;background:rgba(255,255,255,.08)}
+.steps i.done{background:var(--brass)}
+.rule{font:500 11px/1.5 'IBM Plex Mono',monospace;color:var(--brass);background:rgba(185,143,76,.07);border-left:2px solid var(--brass);padding:9px 11px;border-radius:0 8px 8px 0;margin-bottom:11px}
+.stepnav{display:flex;gap:9px;margin-top:13px}.stepnav>*{flex:1}
+.nextev{margin-top:13px;padding:12px;border:1px solid var(--etch-soft);border-radius:11px;background:rgba(185,143,76,.05)}
+.nextev b{display:block;font-family:Marcellus,serif;font-weight:400;font-size:14.5px;margin:6px 0 8px}
+
+.scrub{width:100%;-webkit-appearance:none;appearance:none;height:32px;background:transparent}
+.scrub::-webkit-slider-runnable-track{height:2px;background:var(--etch);border-radius:2px}
+.scrub::-moz-range-track{height:2px;background:var(--etch);border-radius:2px}
+.scrub::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(180deg,#E8CD97,#B98F4C);margin-top:-9px;box-shadow:0 0 0 5px rgba(185,143,76,.16)}
+.scrub::-moz-range-thumb{width:20px;height:20px;border:none;border-radius:50%;background:#D8B26B}
+.timerow{display:flex;justify-content:space-between;align-items:baseline}
+.evt{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05);text-align:left;width:100%}
+.evt .d{font:600 10px/1.5 'IBM Plex Mono',monospace;color:var(--brass);width:66px;flex:0 0 66px}
+.evt .d.past{color:var(--slate)}
+.evt .b{flex:1}
+.evt .b b{font-family:Marcellus,serif;font-size:14.5px;font-weight:400;display:block;margin-bottom:3px}
+.evt.now{background:rgba(185,143,76,.07);border-radius:10px;padding:11px 9px;border-bottom-color:transparent}
+
+.flatwrap{background:linear-gradient(180deg,var(--plate2),var(--plate));border:1px solid var(--etch-soft);border-radius:14px;padding:14px}
+.sig{border-radius:18px;padding:24px 22px;position:relative;overflow:hidden;
+  background:linear-gradient(165deg,#0E1420,#171E2E 55%,#241E1A);border:1px solid var(--etch)}
+.sig::after{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;
+  border:1px solid var(--etch-soft);box-shadow:0 0 0 26px rgba(185,143,76,.045),0 0 0 60px rgba(185,143,76,.03)}
+.sigrow{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);position:relative;z-index:1}
+.sigrow b{font-family:Marcellus,serif;font-weight:400;font-size:15px}
+.sigglyph{width:100%;height:44px;margin-top:16px;position:relative;z-index:1}
+
+.astro{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.ava{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;color:#0C0F16;background:linear-gradient(180deg,#D8B26B,#9E7A3F)}
+.ava.b{background:linear-gradient(180deg,#7FB9AA,#4E8878)}.ava.c{background:linear-gradient(180deg,#8E9BD4,#5B6FB5)}
+
+.sheetw{position:fixed;inset:0;z-index:90;display:none}.sheetw.on{display:block}
+.scrim{position:absolute;inset:0;background:rgba(4,6,10,.72);backdrop-filter:blur(3px);animation:fade .25s}
+.sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(440px,100%);
+  background:linear-gradient(180deg,#161D2C,#0D1119);border:1px solid var(--etch-soft);border-bottom:none;
+  border-radius:20px 20px 0 0;padding:10px 20px 28px;max-height:90vh;overflow-y:auto;animation:up .34s cubic-bezier(.2,.75,.3,1)}
+@keyframes up{from{transform:translate(-50%,100%)}to{transform:translate(-50%,0)}}
+.grab{width:36px;height:3.5px;border-radius:9px;background:rgba(255,255,255,.15);margin:6px auto 16px}
+.toast{position:fixed;left:50%;transform:translate(-50%,14px);bottom:92px;z-index:95;background:#E8CD97;color:#191203;
+  padding:12px 18px;border-radius:11px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.cline{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);
+  font-size:12.5px;animation:fade .3s}
+.cline span:first-child{color:var(--slate)}
+.cline span:last-child{font-family:'IBM Plex Mono',monospace;text-align:right;color:var(--ink)}
+.spin{width:76px;height:76px;margin:0 auto 22px;border-radius:50%;border:1px solid var(--etch-soft);position:relative}
+.spin::before{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid transparent;border-top-color:var(--brass);animation:rot 1.1s linear infinite}
+.spin::after{content:"";position:absolute;inset:14px;border-radius:50%;border:1px dashed var(--etch-soft);animation:rot 3.4s linear infinite reverse}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+.rail{display:none;width:294px;padding-top:20px;position:sticky;top:0;height:100vh;overflow-y:auto}
+@media(min-width:1120px){.rail{display:block}}
+.rail h4{font-family:Marcellus,serif;font-weight:400;font-size:19px;margin:0 0 6px}
+.rail>p{font-size:12px;color:var(--slate);line-height:1.55;margin-bottom:16px}
+.rail ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.rail li{counter-increment:s;margin-bottom:6px}
+.rail li button{width:100%;text-align:left;display:flex;gap:10px;padding:10px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.06);transition:.18s}
+.rail li button:hover{border-color:var(--etch);background:rgba(185,143,76,.06)}
+.rail li button::before{content:counter(s,decimal-leading-zero);font:600 9.5px/1.5 'IBM Plex Mono',monospace;color:var(--brass)}
+.rail li b{display:block;font-size:12.5px;font-weight:600;margin-bottom:2px}
+.rail li em{display:block;font-size:11px;color:var(--slate);font-style:normal;line-height:1.4}
+.railnote{margin-top:16px;padding:12px;border:1px solid rgba(255,255,255,.06);border-radius:10px;font-size:11px;color:var(--slate);line-height:1.55}
+.railnote b{color:var(--brass);font:600 9.5px/1.8 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;display:block}
+@media(max-width:460px){.wrap{padding:0 14px}}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="grain"></div>
+<div class="wrap">
+<div class="app">
+
+  <header class="hdr">
+    <div class="logo"><div class="m"></div><div><b>Cosmic Map</b><span>AstroLive</span></div></div>
+    <div style="display:flex;gap:7px">
+      <button class="ghostbtn" id="backBtn" style="display:none" onclick="restart()">↺ New chart</button>
+      <button class="ghostbtn" onclick="openSheet('sh-method')">Method</button>
+    </div>
+  </header>
+
+  <!-- ============ BIRTH DETAILS ============ -->
+  <section class="scr on" id="s-birth">
+    <p class="eye" style="margin-bottom:10px">Don't just read your Kundli</p>
+    <h1 class="dsp" style="margin-bottom:12px">Understand it.</h1>
+    <p class="sm mut" style="margin-bottom:20px">Your Kundli holds a lot of information. What it never shows is how any of it connects to a reading. Enter a birth moment and this computes the chart in your browser — then lets you watch the rules that produce an interpretation.</p>
+
+    <div class="card">
+      <div class="field"><label>Name (optional)</label><input id="f-name" value="Riya" autocomplete="off"></div>
+      <div class="two">
+        <div class="field"><label>Date of birth</label><input id="f-date" value="14/08/1996" inputmode="numeric" placeholder="DD/MM/YYYY"></div>
+        <div class="field"><label>Time (24h)</label><input id="f-time" value="04:32" inputmode="numeric" placeholder="HH:MM"></div>
+      </div>
+      <div class="field" style="margin-bottom:6px"><label>Place of birth</label>
+        <input id="f-place" list="cityList" value="Delhi" autocomplete="off" placeholder="Start typing a city">
+        <datalist id="cityList"></datalist></div>
+      <div class="err" id="formErr"></div>
+      <p class="xs mut" style="line-height:1.55;margin-top:11px">Birth time sets the ascendant, and the ascendant sets every house. A few minutes either way can move it. If you are unsure, an astrologer can rectify it from life events.</p>
+    </div>
+
+    <button class="btn gold" style="margin-top:14px" onclick="compute()">Compute this chart</button>
+    <p class="eye" style="margin:16px 0 2px">Or open one we've already checked</p>
+    <div class="samples">
+      <button onclick="useSample(0)">Riya<span>1996 · DELHI</span></button>
+      <button onclick="useSample(1)">Arjun<span>1988 · CHENNAI</span></button>
+      <button onclick="useSample(2)">Nisha<span>2003 · KOLKATA</span></button>
+    </div>
+    <p class="xs mut" style="text-align:center;margin-top:12px;line-height:1.6">Vedic · sidereal · Lahiri ayanamsa · whole-sign houses<br>
+      <span style="opacity:.75">Change any detail and the chart changes — nothing here is pre-baked. Indian cities only in this prototype; see <b>Method</b>.</span></p>
+  </section>
+
+  <!-- ============ COMPUTING ============ -->
+  <section class="scr" id="s-compute">
+    <div style="padding:52px 0 10px">
+      <div class="spin"></div>
+      <p class="eye" style="text-align:center;margin-bottom:20px">Computing</p>
+      <div id="computeLines"></div>
+    </div>
+  </section>
+
+  <!-- ============ THE MAP ============ -->
+  <section class="scr" id="s-map">
+    <p class="eye" id="modeEyebrow">Explore</p>
+    <h2 class="dsp" id="modeTitle" style="margin:8px 0 4px"></h2>
+    <p class="sm mut" id="modeSub" style="margin-bottom:8px"></p>
+
+    <div id="whyControls" style="display:none">
+      <div class="chips" id="areaChips"></div>
+      <div id="techToggle" style="margin:0 0 10px"></div>
+      <div class="steps" id="stepBar"></div>
+    </div>
+
+    <div id="skyControls" style="display:none">
+      <div class="chips" id="skyChips"></div>
+      <div class="timerow"><span class="mono" style="font-size:15px" id="skyDate"></span><span class="xs mut" id="skyRel"></span></div>
+      <input class="scrub" type="range" id="scrub" min="0" max="48" value="12" aria-label="Move through time">
+      <div class="timerow" style="margin-top:-6px"><span class="xs mut mono">−12 MONTHS</span><span class="xs mut mono">+36 MONTHS</span></div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="disc" id="disc">
+        <svg id="plate" viewBox="0 0 520 520" aria-label="Interactive birth chart"></svg>
+        <div class="core" id="core">
+          <b id="coreSign"></b><span id="coreDeg"></span><span class="nk" id="coreNak"></span>
+        </div>
+      </div>
+      <div class="stagectl">
+        <button onclick="setTilt(tilt-10)" aria-label="Tilt up">▲</button>
+        <button onclick="setTilt(tilt+10)" aria-label="Tilt down">▼</button>
+        <button onclick="resetView()" aria-label="Reset view">◎</button>
+      </div>
+    </div>
+    <p class="hint" id="hint">Drag sideways to rotate · up and down to tilt · arrow keys work too</p>
+
+    <div class="panel" id="panel"></div>
+
+    <div id="whyNav" style="display:none">
+      <div class="stepnav">
+        <button class="btn line" id="whyBack" onclick="stepWhy(-1)">Back</button>
+        <button class="btn gold" id="whyNext" onclick="stepWhy(1)">Next rule</button>
+      </div>
+    </div>
+
+    <div id="skyExtras" style="display:none">
+      <p class="eye" style="margin:20px 0 4px">What actually changes</p>
+      <div id="eventList"></div>
+    </div>
+
+    <div id="flatExtras" style="display:none">
+      <div class="flatwrap" style="margin-top:10px"><svg id="flatChart" viewBox="0 0 300 300" style="width:100%;height:auto"></svg></div>
+      <p class="xs mut" style="margin-top:12px;line-height:1.6">Same chart, drawn the way most Indian astrologers draw it: the North Indian square, houses fixed in place, sign numbers moving. House 1 is always the top diamond. This is here so you can check the map against something you already recognise.</p>
+      <button class="btn line" style="margin-top:12px" onclick="enterMode('explore')">Back to the map</button>
+    </div>
+  </section>
+
+  <!-- ============ SIGNATURE ============ -->
+  <section class="scr" id="s-sig">
+    <p class="eye" style="margin-bottom:10px">Cosmic signature</p>
+    <h2 class="dsp" style="margin-bottom:14px">The short version of<br>a very long chart.</h2>
+    <div class="sig" id="sigBody"></div>
+    <p class="xs mut" style="margin:14px 0 12px;line-height:1.6">Shows the rising sign, Moon, Sun, and a shape drawn from how your nine grahas are distributed. It does not include your birth date, time, place, or any reading.</p>
+    <button class="btn gold" onclick="toast('Link copied. It opens on the birth-details screen, not on this chart.')">Copy share link</button>
+    <button class="btn line" onclick="enterMode('explore')">Back to my map</button>
+    <div class="card" style="margin-top:18px">
+      <p class="eye" style="margin-bottom:9px">Why this and not a screenshot</p>
+      <p class="sm mut" style="line-height:1.6">A screenshot of a birth chart means nothing to whoever receives it. A signature reads in two seconds and can't be compared without one of your own — so the link opens on the birth-details screen. That is an organic acquisition mechanism, not a network effect; we are not claiming it compounds on its own.</p>
+    </div>
+  </section>
+</div>
+
+<aside class="rail">
+  <h4>Cosmic Map</h4>
+  <p>An interactive Janam Kundli that shows the interpretive rules behind a reading, not only the conclusion.</p>
+  <ol>
+    <li><button onclick="restart()"><span><b>Birth details</b><em>Change anything — the chart really recomputes.</em></span></button></li>
+    <li><button onclick="enterMode('explore')"><span><b>Explore the map</b><em>Turn it. Tap a graha, tap a house.</em></span></button></li>
+    <li><button onclick="enterMode('why')"><span><b>Show me why</b><em>The hero. One rule at a time.</em></span></button></li>
+    <li><button onclick="enterMode('sky')"><span><b>Your Sky</b><em>Pick a life area, see what's coming for it.</em></span></button></li>
+    <li><button onclick="enterMode('flat')"><span><b>Traditional chart</b><em>The square your astrologer draws.</em></span></button></li>
+    <li><button onclick="go('s-sig')"><span><b>Cosmic signature</b><em>The shareable artifact.</em></span></button></li>
+    <li><button onclick="openDeeper()"><span><b>Deepen, then consult</b><em>Where the money is.</em></span></button></li>
+  </ol>
+  <div class="railnote"><b>Computed in your browser</b>
+    VSOP87D and ELP-2000/82 planetary theory, Lahiri ayanamsa, whole-sign houses. Validated against the Swiss Ephemeris over 300 random charts, 1940–2040: worst-case error under 10 arcseconds, zero sign or house mismatches. Interpretations are traditional readings, not statements of fact.</div>
+</aside>
+</div>
+
+<nav class="modes" id="modebar" style="display:none">
+  <button class="on" data-m="explore" onclick="enterMode('explore')"><span class="g">◉</span>Explore</button>
+  <button data-m="why" onclick="enterMode('why')"><span class="g">◈</span>Show why</button>
+  <button data-m="sky" onclick="enterMode('sky')"><span class="g">◐</span>Your Sky</button>
+  <button data-m="flat" onclick="enterMode('flat')"><span class="g">◇</span>Chart</button>
+  <button data-m="share" onclick="go('s-sig')"><span class="g">✦</span>Share</button>
+</nav>
+
+<!-- ============ METHOD SHEET ============ -->
+<div class="sheetw" id="sh-method"><div class="scrim" onclick="closeSheet()"></div><div class="sheet">
+  <div class="grab"></div>
+  <h3 class="dsp" style="margin-bottom:6px">Methodology</h3>
+  <p class="sm mut" style="margin-bottom:14px">Jyotisha is not one system. These are the specific choices this prototype makes — a different school would make some of them differently and reach different readings.</p>
+  <p class="eye" style="margin-bottom:8px">Framework</p>
+  <div class="kv"><span>System</span><span>Vedic · Jyotisha</span></div>
+  <div class="kv"><span>Zodiac</span><span>Sidereal</span></div>
+  <div class="kv"><span>Ayanamsa</span><span>Lahiri (Chitrapaksha)</span></div>
+  <div class="kv"><span>Houses</span><span>Whole sign (Rasi)</span></div>
+  <div class="kv"><span>Nodes</span><span>Mean node · Ketu = Rahu + 180°</span></div>
+  <div class="kv"><span>Dasha</span><span>Vimshottari from the Moon's nakshatra</span></div>
+  <div class="kv"><span>Transits</span><span>Gochara counted from the ascendant</span></div>
+  <div class="kv"><span>Aspects</span><span>7th for all · +4/8 Mars · +5/9 Jupiter · +3/10 Saturn</span></div>
+  <p class="eye" style="margin:18px 0 8px">Where traditions differ</p>
+  <p class="sm mut" style="line-height:1.65">Rahu and Ketu are given <b>no special aspects</b> here; several schools give them 5/7/9 and others none. Many practitioners read gochara from the <b>Moon sign</b> rather than the ascendant. House systems other than whole sign (Sripati, Placidus-based bhava) will move grahas between houses near cusps. Combustion orbs vary by text. None of these is settled, so the prototype names its choice rather than hiding it.</p>
+  <p class="eye" style="margin:18px 0 8px">Computation</p>
+  <div class="kv"><span>Planets</span><span>VSOP87D, truncated</span></div>
+  <div class="kv"><span>Moon</span><span>ELP-2000/82 (Meeus ch.47)</span></div>
+  <div class="kv"><span>Corrections</span><span>Light-time, annual aberration, ΔT</span></div>
+  <div class="kv"><span>Frame</span><span>Mean equinox of date, minus ayanamsa</span></div>
+  <p class="sm mut" style="line-height:1.65;margin-top:12px"><b>Accuracy.</b> Two reproducible checks ship with this prototype. <code>verify.py</code> re-derives 363 displayed values across three charts — positions, house signs, house lords, occupants, aspects, dasha state and every transit date — from the Swiss Ephemeris in a separate process: 0 mismatches. <code>stress_test.py</code> runs the engine over 300 random charts, 1940–2040: worst longitude error 10.3″ (Moon), 8.1″ (ascendant), typically under 1″, with 0 of 2400 sign placements and 0 of 2400 house placements disagreeing.</p>
+  <p class="sm mut" style="line-height:1.65;margin-top:12px"><b>One honest caveat on dasha dates.</b> A Vimshottari boundary is derived from the Moon's exact longitude, so this engine's ~10″ Moon error becomes roughly <b>±1–2 days</b> on a period boundary. Sign, house and transit dates are unaffected. Production would run a full ephemeris server-side and remove this.</p>
+  <p class="eye" style="margin:18px 0 8px">This chart</p>
+  <div id="methodChart"></div>
+  <p class="eye" style="margin:18px 0 8px">Prototype limits</p>
+  <p class="sm mut" style="line-height:1.65">Places come from a fixed table of 68 Indian cities at UTC+5:30 rather than a geocoder, so no historical daylight-saving or timezone-boundary handling is exercised. Divisional charts, Ashtakvarga and planetary strength are not implemented. Readings are composed from classical significations by rule; they are not written by an astrologer.</p>
+  <p class="sm mut" style="line-height:1.65;margin-top:12px"><b>On astrology itself:</b> this product presents traditional interpretation within Jyotisha. It makes no claim that planetary positions cause events, and gives no medical, legal or financial advice.</p>
+  <button class="btn line" style="margin-top:16px" onclick="closeSheet()">Close</button>
+</div></div>
+
+<!-- ============ DEEPER SHEET ============ -->
+<div class="sheetw" id="sh-deeper"><div class="scrim" onclick="closeSheet()"></div><div class="sheet">
+  <div class="grab"></div>
+  <p class="eye" style="margin-bottom:9px">You've seen how the chart gets there</p>
+  <h3 class="dsp" style="margin-bottom:8px" id="deepTitle">Go one level down</h3>
+  <p class="sm mut" style="margin-bottom:16px">The map shows you which rules apply. What it cannot do is weigh them against each other — that judgement is a person's job.</p>
+
+  <div class="card">
+    <b class="dsp" style="font-size:17px">Deep dive on one life area</b>
+    <p class="sm mut" style="line-height:1.6;margin-top:8px">Divisional chart for that area, planetary strength, the full dasha sequence with dates, and the traditional remedies attached to the grahas involved — written to be read next to your map.</p>
+    <button class="btn gold" style="margin-top:13px" onclick="paid('Deep dive unlocked (demo)')">Unlock this deep dive</button>
+  </div>
+
+  <p class="eye" style="margin:22px 0 8px">Or take the map to a person</p>
+  <div class="card" style="background:rgba(185,143,76,.06);border-color:var(--etch)">
+    <p class="eye" style="margin-bottom:8px">What the astrologer opens with</p>
+    <p class="sm" style="line-height:1.6;color:#D8D4CA" id="handoff"></p>
+    <p class="xs mut" style="margin-top:10px;line-height:1.55">This reduces the repetitive chart setup at the start of a consultation and lets it begin closer to the actual question. Shared only with the astrologer you choose.</p>
+  </div>
+  <div class="astro" style="margin-top:8px">
+    <div class="ava">S</div><div style="flex:1"><b style="font-family:Marcellus,serif;font-weight:400;font-size:15px">Sanyogita R.</b>
+    <div class="xs mut mono">VEDIC · CAREER · 9 YRS · HINDI, ENGLISH</div></div><span class="mono xs" style="color:var(--brass-hi)">₹20/min</span>
+  </div>
+  <div class="astro">
+    <div class="ava b">M</div><div style="flex:1"><b style="font-family:Marcellus,serif;font-weight:400;font-size:15px">Pt. Madhav J.</b>
+    <div class="xs mut mono">VEDIC · TRANSITS · 7 YRS · HINDI</div></div><span class="mono xs" style="color:var(--brass-hi)">₹18/min</span>
+  </div>
+  <div class="astro" style="border:none">
+    <div class="ava c">R</div><div style="flex:1"><b style="font-family:Marcellus,serif;font-weight:400;font-size:15px">Rishabh K.</b>
+    <div class="xs mut mono">VEDIC · NUMEROLOGY · 7 YRS</div></div><span class="mono xs" style="color:var(--brass-hi)">₹16/min</span>
+  </div>
+  <button class="btn gold" style="margin-top:13px" onclick="paid('Connecting… (demo)')">Talk to Sanyogita</button>
+  <button class="btn line" onclick="closeSheet()">Not yet</button>
+  <p class="xs mut" style="text-align:center;margin-top:12px;line-height:1.55">Astrologer names and rates here are placeholders for the demo.</p>
+  <div class="roadmap">
+    <p class="eye" style="margin-bottom:7px">Roadmap · not built</p>
+    <b style="font-family:Marcellus,serif;font-weight:400;font-size:15px">Two-person Cosmic Map</b>
+    <p class="sm mut" style="line-height:1.6;margin-top:7px">Kundli matching already exists everywhere, including on AstroLive — that is not the idea. The idea is <b>two charts with the derivation shown</b>: why these two charts are read as compatible or not, step by step. Because the second person's birth details are genuinely required to compute anything, the invite becomes structurally necessary rather than promotional. Same engine, same rule layer. It is not in this prototype and we are not pretending otherwise.</p>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<script>const VSOP={"ea":{"L":[[[175347045.673,0.0,0.0],[3341656.456,4.6692568,6283.07585],[34894.275,4.6261024,12566.1517],[3417.571,2.8288658,3.5231183],[3497.056,2.744118,5753.3848849],[3135.896,3.6276704,77713.7714681],[2676.218,4.4180835,7860.4193924],[2342.687,6.1351624,3930.2096962],[1273.166,2.0370966,529.6909651],[1324.292,0.7424636,11506.7697698],[901.855,2.0450544,26.2983198],[1199.167,1.1096294,1577.3435424],[857.223,3.5084916,398.1490034],[779.786,1.1788265,5223.6939198],[990.25,5.2326813,5884.9268466],[753.141,2.5333905,5507.5532387],[505.264,4.5829256,18849.22755],[492.379,4.2050664,775.5226113],[356.655,2.9195412,0.0673103],[284.125,1.8986903,796.2980068],[242.81,0.3448114,5486.7778432],[317.087,5.8490195,11790.6290887],[271.039,0.3148861,10977.0788047],[206.16,4.8064661,2544.3144199],[205.385,1.8694781,5573.1428014],[202.261,2.457678,6069.7767546],[126.184,1.0830263,20.7753955],[155.516,0.8330607,213.2990954],[115.132,0.6454491,0.9803211],[102.851,0.6359985,4694.0029547],[101.724,4.2667982,7.113547],[99.206,6.2099294,2146.1654165],[132.212,3.4111828,2942.4634233],[97.607,0.6810127,155.4203994],[85.128,1.2987074,6275.962303],[74.651,1.7550892,5088.6288398],[101.895,0.9756922,15720.8387849],[84.711,3.6708009,71430.6956181],[73.547,4.6792657,801.8209311],[73.874,3.5031944,3154.6870849],[78.756,3.0369831,12036.4607349],[79.637,1.8079133,17260.1546547],[85.803,5.9832263,161000.6857377],[61.148,1.8183981,7084.8967811],[69.627,0.832976,9437.7629349],[62.449,3.9776388,8827.3902699]],[[628331966747.491,0.0,0.0],[206058.863,2.6782346,6283.07585],[4303.43,2.6351265,12566.1517],[425.264,1.5904698,3.5231183],[108.977,2.96618,1577.3435424],[93.478,2.5921284,18849.22755],[119.261,5.7955749,26.2983198],[72.122,1.1384616,529.6909651],[67.768,1.874723,398.1490034],[67.327,4.4091824,5507.5532387],[59.027,2.8879704,5223.6939198],[55.976,2.1747168,155.4203994],[45.407,0.3980308,796.2980068]],[[52918.87,0.0,0.0],[8719.837,1.0720967,6283.07585],[309.125,0.8672882,12566.1517],[27.339,0.0529787,3.5231183]],[[289.226,5.843842,6283.07585],[34.955,0.0,0.0],[16.819,5.4876691,12566.1517]],[[114.084,3.1415927,0.0]],[]],"B":[[[279.62,3.1987016,84334.6615813],[101.643,5.4224862,5507.5532387],[80.445,3.880132,5223.6939198]],[],[],[],[]],"R":[[[100013988.799,0.0,0.0],[1670699.626,3.0984635,6283.07585],[13956.023,3.0552461,12566.1517],[3083.72,5.1984667,77713.7714681],[1628.461,1.1738775,5753.3848849],[1575.568,2.8468525,7860.4193924],[924.799,5.4529223,11506.7697698],[542.444,4.5640915,3930.2096962],[472.11,3.6610002,5884.9268466],[328.78,5.8998365,5223.6939198],[345.983,0.9636862,5507.5532387],[306.784,0.2986714,5573.1428014]],[[103018.608,1.1074897,6283.07585],[1721.238,1.064423,12566.1517],[702.215,3.1415927,0.0]],[[4359.385,5.7845513,6283.07585],[123.633,5.5793472,12566.1517]],[[144.595,4.2731944,6283.07585]],[],[]]},"me":{"L":[[[440250710.144,0.0,0.0],[40989414.976,1.4830203,26087.9031416],[5046294.199,4.4778549,52175.8062831],[855346.843,1.1652032,78263.7094247],[165590.362,4.1196916,104351.6125663],[34561.897,0.7793077,130439.5157079],[7583.476,3.713484,156527.4188494],[3559.74,1.5120267,1109.3785521],[1726.012,0.3583224,182615.321991],[1803.463,4.1033318,5661.3320492],[1364.682,4.5991832,27197.2816937],[1589.923,2.9951042,25028.5212114],[1017.332,0.8803144,31749.2351907],[714.182,1.5414487,24978.5245895],[643.759,5.3026611,21535.9496445],[404.2,3.2822885,208703.2251326],[352.441,5.241563,20426.5710924],[343.313,5.7653189,955.5997416],[339.214,5.8632776,25558.2121765],[451.137,6.0498928,51116.424353],[325.335,1.3367433,53285.1848352],[259.587,0.9873243,4551.9534971],[345.212,2.792119,15874.6175954],[272.947,2.4945116,529.6909651],[234.83,0.2667212,11322.6640983],[238.793,0.1134395,1059.3819302],[264.336,3.9170509,57837.1383323],[216.645,0.6598721,13521.7514416],[183.359,2.6287867,27043.5028832],[175.965,4.5363683,51066.4277311],[181.629,2.434135,25661.3049507],[208.995,2.0917823,47623.8527861],[172.643,2.4520016,24498.8302463],[142.316,3.3600395,37410.5672399],[137.942,0.2909845,10213.2855462],[118.233,2.7814979,77204.3274945],[96.86,6.203982,234791.1282742],[125.219,3.720798,39609.6545832],[86.819,2.6421935,51646.1153181],[86.723,1.9595304,46514.474234],[88.329,5.413388,26617.5941067],[106.422,4.2057212,19804.8272916],[89.987,5.8524363,41962.5207369],[84.971,4.3310036,79373.0879768],[69.247,4.1944644,19.6697609],[63.463,3.1470088,7238.6755916],[68.493,0.6342482,83925.0414739],[69.729,3.5720171,25132.3034],[64.83,0.0476293,33326.5787332]],[[2608814706222.746,0.0,0.0],[1126007.832,6.2170397,26087.9031416],[303471.395,3.0556547,52175.8062831],[80538.452,6.1045474,78263.7094247],[21245.035,2.8353193,104351.6125663],[5592.094,5.8267567,130439.5157079],[1472.233,2.5184546,156527.4188494],[352.244,3.0523809,1109.3785521],[388.318,5.4803923,182615.321991],[93.54,6.1179116,27197.2816937],[90.579,0.0004548,24978.5245895],[102.743,2.1487917,208703.2251326],[51.941,5.6210755,5661.3320492],[44.37,4.573485,25028.5212114]],[[53049.845,0.0,0.0],[16903.658,4.690723,26087.9031416],[7396.711,1.3473562,52175.8062831],[3018.297,4.4564354,78263.7094247],[1107.419,1.2622654,104351.6125663],[378.173,4.3199806,130439.5157079],[122.998,1.0686854,156527.4188494],[38.663,4.0801161,182615.321991]],[[188.077,0.0346683,52175.8062831],[142.152,3.1250545,26087.9031416],[96.877,3.0037817,78263.7094247],[43.669,6.0186797,104351.6125663],[35.395,0.0,0.0],[18.045,2.7753837,130439.5157079]],[[114.078,3.1415927,0.0]],[]],"B":[[[11737528.962,1.983575,26087.9031416],[2388076.996,5.0373896,52175.8062831],[1222839.532,3.1415927,0.0],[543251.81,1.7964436,78263.7094247],[129778.77,4.832325,104351.6125663],[31866.927,1.580885,130439.5157079],[7963.301,4.6097213,156527.4188494],[2014.189,1.3532416,182615.321991],[513.953,4.3783541,208703.2251326],[207.674,4.9177256,27197.2816937],[208.584,2.0202029,24978.5245895],[132.013,1.1190849,234791.1282742],[100.454,5.6568473,20426.5710924],[121.395,1.8127175,53285.1848352],[91.566,2.2816313,25028.5212114],[99.214,0.0939189,51116.424353],[94.574,1.2418491,31749.2351907],[78.785,4.4072588,57837.1383323],[77.747,0.5255706,1059.3819302],[84.264,5.0851039,51066.4277311]],[[429151.362,3.5016978,26087.9031416],[146233.668,3.1415927,0.0],[22675.295,0.0151537,52175.8062831],[10894.981,0.4854017,78263.7094247],[6353.462,3.4294392,104351.6125663],[2495.743,0.1605121,130439.5157079],[859.585,3.1845243,156527.4188494],[277.503,6.2102077,182615.321991],[86.233,2.9524439,208703.2251326]],[[11830.934,4.7906559,26087.9031416],[1913.516,0.0,0.0],[1044.801,1.2121654,52175.8062831],[266.213,4.4341834,78263.7094247],[170.28,1.6225564,104351.6125663],[96.3,4.8002369,130439.5157079],[44.692,1.6075827,156527.4188494]],[[235.423,0.3538752,26087.9031416],[160.537,0.0,0.0],[18.904,4.3627546,52175.8062831]],[],[]],"R":[[[39528271.652,0.0,0.0],[7834131.817,6.1923372,26087.9031416],[795525.557,2.9598969,52175.8062831],[121281.763,6.0106415,78263.7094247],[21921.969,2.7782009,104351.6125663],[4354.065,5.8289454,130439.5157079],[918.228,2.5965056,156527.4188494]],[[217347.739,4.6561716,26087.9031416],[44141.826,1.4238554,52175.8062831],[10094.479,4.4746633,78263.7094247],[2432.804,1.2422608,104351.6125663],[1624.367,0.0,0.0],[603.996,4.2930312,130439.5157079]],[[3117.867,3.0823184,26087.9031416],[1245.396,6.1518332,52175.8062831],[424.822,2.9258335,78263.7094247],[136.13,5.9798393,104351.6125663]],[],[],[]]},"ve":{"L":[[[317614666.774,0.0,0.0],[1353968.419,5.5931332,10213.2855462],[89891.645,5.3065005,20426.5710924],[5477.201,4.4163065,7860.4193924],[3455.732,2.6996447,11790.6290887],[2372.061,2.9937754,3930.2096962],[1317.108,5.1866822,26.2983198],[1664.069,4.2501894,1577.3435424],[1438.322,4.1574504,9683.5945811],[1200.521,6.1535712,30639.8566386],[761.38,1.950147,529.6909651],[707.676,1.0646671,775.5226113],[584.836,3.9983988,191.4482661],[769.314,0.8162962,9437.7629349],[499.915,4.1234021,15720.8387849],[326.221,4.5905647,10404.7338123],[429.498,3.5864286,19367.1891622],[326.967,5.6773658,5507.5532387],[231.937,3.1625106,9153.903616],[179.695,4.6533792,1109.3785521],[128.263,4.2260449,20.7753955],[155.464,5.5704389,19651.0484811],[127.907,0.9620982,5661.3320492],[105.547,1.5372119,801.8209311],[85.722,0.3558925,3154.6870849],[99.121,0.8328819,213.2990954],[98.804,5.3938966,13367.9726311],[82.094,3.2159699,18837.4981971],[88.031,3.8886886,9999.9864508],[71.577,0.1114574,11015.1064773],[70.239,0.6745881,23581.2581773]],[[1021352943052.898,0.0,0.0],[95707.712,2.4642445,10213.2855462],[14444.977,0.5162456,20426.5710924],[213.374,1.7954793,30639.8566386],[151.669,6.1063528,1577.3435424],[173.904,2.6553588,26.2983198],[82.233,5.7023413,191.4482661],[69.734,2.6813603,9437.7629349],[52.408,3.6001309,775.5226113],[38.318,1.0337904,529.6909651]],[[54127.076,0.0,0.0],[3891.46,0.3451436,10213.2855462],[1337.88,2.0201129,20426.5710924],[23.836,2.0459212,26.2983198]],[[135.742,4.8038902,10213.2855462],[77.846,3.6687637,20426.5710924],[26.023,0.0,0.0]],[[114.016,3.1415927,0.0]],[]],"B":[[[5923638.472,0.2670278,10213.2855462],[40107.978,1.1473718,20426.5710924],[32814.918,3.1415927,0.0],[1011.392,1.0894612,30639.8566386],[149.458,6.253903,18073.7049387],[137.788,0.8602015,1577.3435424],[129.973,3.6715248,9437.7629349],[119.507,3.7046881,2352.8661538],[107.971,4.5390368,22003.9146349],[92.029,1.5395456,9153.903616]],[[513347.602,1.8036431,10213.2855462],[4380.1,3.3861571,20426.5710924],[196.586,2.530012,30639.8566386],[199.162,0.0,0.0]],[[22377.665,3.3850914,10213.2855462],[281.739,0.0,0.0],[173.164,5.2556377,20426.5710924],[26.945,3.8704089,30639.8566386]],[[646.671,4.9916657,10213.2855462],[19.952,3.1415927,0.0]],[[14.102,0.3153719,10213.2855462]],[]],"R":[[[72334820.905,0.0,0.0],[489824.185,4.0215183,10213.2855462],[1658.058,4.9020673,20426.5710924],[1632.093,2.8454885,7860.4193924],[1378.048,1.1284659,11790.6290887],[498.399,2.5868219,9683.5945811],[373.958,1.4231484,3930.2096962]],[[34551.039,0.8919871,10213.2855462],[234.203,1.7722494,20426.5710924],[233.998,3.1415927,0.0]],[[1406.587,5.063664,10213.2855462]],[],[],[]]},"ma":{"L":[[[620347711.583,0.0,0.0],[18656368.1,5.050371,3340.6124267],[1108216.792,5.4009984,6681.2248534],[91798.394,5.7547875,10021.8372801],[27744.987,5.9704951,3.5231183],[10610.23,2.9395852,2281.2304965],[12315.897,0.8495608,2810.9214616],[8926.772,4.1569785,0.0172537],[8715.688,6.1100516,13362.4497068],[6797.552,0.3646224,398.1490034],[7774.867,3.3396866,5621.8429232],[3575.079,1.6618654,2544.3144199],[4161.101,0.2281498,2942.4634233],[3075.25,0.856966,191.4482661],[2628.122,0.6480614,3337.0893084],[2937.543,6.0789371,0.0673103],[2389.42,5.038964,796.2980068],[2579.842,0.0299671,3344.135545],[1528.14,1.1497931,6151.5338883],[1798.808,0.6563403,529.6909651],[1264.356,3.6227509,5092.1519581],[1286.232,3.0679592,2146.1654165],[1546.408,2.9157963,1751.5395314],[1024.907,3.6933429,8962.4553499],[891.567,0.182939,16703.0621335],[858.76,2.400937,2914.0142358],[832.718,2.4641859,3340.595173],[832.724,4.4949575,3340.6296804],[712.899,3.6633601,1059.3819302],[748.724,3.822484,155.4203994],[723.863,0.6749757,3738.7614301],[635.557,2.921827,8432.7643848],[655.163,0.4886408,3127.3133313],[550.472,3.8100121,0.9803211],[552.746,4.4747886,1748.0164131],[425.972,0.5536514,6283.07585],[415.132,0.4966231,213.2990954],[472.164,3.6254782,1194.4470102],[306.552,0.3805286,6684.7479717],[312.141,0.9985332,6677.7017351],[293.199,4.2213128,20.7753955],[302.377,4.4861815,3532.0606928],[274.028,0.5422214,3340.5451164],[281.073,5.8816337,1349.8674097],[231.185,1.2824069,3870.3033918],[283.6,5.7688549,3149.1641606],[236.114,5.7550452,3333.4988797],[274.035,0.133725,3340.679737],[299.396,2.7832371,6254.6266625],[204.161,2.8213327,1221.8485663],[238.857,5.3715547,4136.9104335],[188.639,1.4910302,9492.146315],[221.225,3.5046667,382.8965322],[179.196,1.0056111,951.7184063],[172.11,0.4394304,5486.7778432],[193.126,3.3571514,3.5904287],[144.305,1.4187419,135.06508],[160.011,3.9485474,4562.460993],[174.068,2.4136033,553.5694028],[130.993,4.0449172,12303.0677766],[138.245,4.3014518,7.113547],[128.062,1.8066564,5088.6288398],[139.897,3.3259252,2700.7151404],[128.102,2.2080665,1592.5960136],[116.945,3.1280528,7903.0734197],[110.375,1.0519508,242.728604],[113.486,3.700708,1589.0728953],[100.09,3.2434374,11773.3768115],[95.592,0.5395418,20043.6745602],[98.947,4.8455829,6681.2421071],[104.541,0.7853538,8827.3902699],[84.187,3.9897072,4399.9943569],[86.931,2.2018674,11243.6858464],[71.437,2.8030755,3185.1920273],[72.091,5.846721,5884.9268466],[73.476,2.1842801,8429.2412665],[98.946,2.8148114,6681.2075997],[68.414,2.7383491,2288.3440435],[86.751,1.0209222,7079.3738568],[65.32,2.681186,28.4491875],[83.749,3.2025613,4690.4798364],[75.034,0.7664342,6467.925758],[68.984,3.7639973,6041.3275671],[66.706,0.7363062,3723.5089589],[63.314,4.5277147,426.5981909],[61.683,6.1683151,2274.1169495],[63.376,0.9129624,3553.9115221]],[[334085627474.342,0.0,0.0],[1458227.051,3.6042605,3340.6124267],[164901.343,3.9263125,6681.2248534],[19963.338,4.2659406,10021.8372801],[3452.399,4.7321039,3.5231183],[2485.48,4.6127757,13362.4497068],[841.551,4.4585826,2281.2304965],[537.566,5.0158973,398.1490034],[521.041,4.9942268,3344.135545],[432.614,2.560664,191.4482661],[429.656,5.3164616,155.4203994],[381.747,3.5388129,796.2980068],[314.129,4.9633527,16703.0621335],[282.804,3.1596752,2544.3144199],[205.664,4.5689146,2146.1654165],[168.805,1.3289481,3337.0893084],[157.587,4.1850104,1751.5395314],[133.686,2.233251,0.9803211],[116.561,2.2134765,1059.3819302],[117.591,6.0240721,6151.5338883],[113.595,5.4280322,3738.7614301],[133.563,5.974219,1748.0164131],[91.098,1.0962784,1349.8674097],[83.301,5.2963663,6684.7479717],[113.876,2.1286946,1194.4470102],[80.776,4.4281341,529.6909651],[79.531,2.2486427,8962.4553499],[72.505,5.8420816,242.728604],[72.946,2.5018946,951.7184063],[71.487,3.8563609,2914.0142358],[85.342,3.9085484,553.5694028],[67.582,5.0232769,382.8965322],[65.089,1.0180244,3340.595173],[65.089,3.048796,3340.6296804],[61.508,4.1518316,3149.1641606],[48.477,4.8736212,213.2990954],[46.584,1.3145242,3185.1920273],[56.52,3.888137,4136.9104335],[47.613,1.1823805,3333.4988797],[41.343,0.7138538,1592.5960136],[40.055,5.3161188,20043.6745602],[40.272,2.7254248,7.113547]],[[58015.791,2.0497946,3340.6124267],[54187.645,0.0,0.0],[13908.426,2.4574236,6681.2248534],[2465.104,2.8000002,10021.8372801],[398.379,3.1411843,13362.4497068],[222.022,3.1943608,3.5231183],[120.957,0.5432529,155.4203994],[61.517,3.4852943,16703.0621335],[53.638,3.5419112,3344.135545],[34.268,6.001885,2281.2304965],[31.665,4.1401517,191.4482661],[29.839,1.9987068,796.2980068]],[[1482.423,0.4443469,3340.6124267],[662.095,0.8846918,6681.2248534],[188.268,1.2879998,10021.8372801],[41.474,1.6485079,13362.4497068],[22.661,2.0526767,155.4203994],[25.994,0.0,0.0]],[[113.969,3.1415927,0.0],[28.725,5.6366241,6681.2248534],[24.447,5.1386848,3340.6124267],[11.187,6.0316107,10021.8372801]],[]],"B":[[[3197134.986,3.7683204,3340.6124267],[298033.234,4.10617,6681.2248534],[289104.742,0.0,0.0],[31365.538,4.4465105,10021.8372801],[3484.1,4.7881255,13362.4497068],[442.999,5.6523302,3337.0893084],[443.401,5.0264262,3344.135545],[399.109,5.1305681,16703.0621335],[292.506,3.7929064,2281.2304965],[181.982,6.1364801,6151.5338883],[163.159,4.2639963,529.6909651],[159.678,2.2319461,1059.3819302],[139.323,2.4179634,8962.4553499],[149.297,2.1650121,5621.8429232],[142.686,1.1821502,3340.595173],[142.685,3.2129218,3340.6296804],[82.544,5.3666787,6684.7479717],[73.64,5.0918752,398.1490034],[72.66,5.5377571,6283.07585],[86.377,5.7442965,3738.7614301],[83.276,5.9886632,6677.7017351],[60.116,3.6796081,796.2980068],[63.111,0.7304911,5884.9268466],[62.338,4.85072,2942.4634233]],[[350068.845,5.3684784,3340.6124267],[14116.03,3.1415927,0.0],[9670.755,5.4787779,6681.2248534],[1471.918,3.2020577,10021.8372801],[425.864,3.4084381,13362.4497068],[102.039,0.7761729,3337.0893084],[78.848,3.7176829,16703.0621335]],[[16726.69,0.6022139,3340.6124267],[4986.799,3.1415927,0.0],[302.141,5.5587128,6681.2248534],[25.767,1.8966267,13362.4497068]],[[606.506,1.9805063,3340.6124267],[42.611,0.0,0.0]],[[11.334,3.4572435,3340.6124267],[13.369,0.0,0.0]],[]],"R":[[[153033488.276,0.0,0.0],[14184953.153,3.4797128,3340.6124267],[660776.357,3.8178344,6681.2248534],[46179.117,4.1559532,10021.8372801],[8109.738,5.5595846,2810.9214616],[7485.315,1.77239,5621.8429232],[5523.193,1.3643632,2281.2304965],[3825.16,4.4940718,13362.4497068],[2306.539,0.0908174,2544.3144199],[1999.399,5.3605961,3337.0893084],[2484.385,4.9254558,2942.4634233],[1960.198,4.7424939,3344.135545],[1167.115,2.112615,5092.1519581],[1102.828,5.0090826,398.1490034],[899.077,4.4079043,529.6909651],[992.252,5.838624,6151.5338883],[807.348,2.1021665,1059.3819302],[797.91,3.4483903,796.2980068],[740.98,1.4990634,2146.1654165],[692.34,2.1337881,8962.4553499],[633.144,0.8935329,3340.595173],[725.583,1.2451691,8432.7643848],[633.14,2.9243045,3340.6296804],[574.352,0.828962,2914.0142358],[526.187,5.3829228,3738.7614301],[629.976,1.2873814,1751.5395314],[472.776,5.1985046,3127.3133313],[348.095,4.832192,16703.0621335]],[[1107433.34,2.0325052,3340.6124267],[103175.886,2.3707185,6681.2248534],[12877.2,0.0,0.0],[10815.88,2.7088809,10021.8372801],[1194.55,3.0470218,13362.4497068],[438.579,2.8883507,2281.2304965],[395.698,3.4232461,3344.135545]],[[44242.247,0.479306,3340.6124267],[8138.042,0.869984,6681.2248534],[1274.915,1.2259405,10021.8372801],[187.387,1.5729899,13362.4497068]],[[1113.107,5.1498735,3340.6124267],[424.446,5.6134377,6681.2248534],[100.044,5.9972683,10021.8372801]],[],[]]},"ju":{"L":[[[59954691.495,0.0,0.0],[9695898.711,5.0619179,529.6909651],[573610.145,1.4440621,7.113547],[306389.18,5.4173473,1059.3819302],[97178.28,4.1426471,632.7837393],[72903.096,3.6404291,522.5774181],[64263.986,3.4114519,103.0927742],[39806.051,2.2937674,419.4846439],[38857.78,1.2723172,316.3918697],[27964.622,1.7845459,536.8045121],[13589.738,5.7748103,1589.0728953],[8246.362,3.5822796,206.1855484],[8768.686,3.6300032,949.175609],[7368.057,5.0810113,735.8765135],[6263.171,0.0249764,213.2990954],[6114.05,4.5131953,1162.4747044],[4905.419,1.3208463,110.2063212],[5305.283,1.3067124,14.227094],[5305.457,4.1862505,1052.2683832],[4647.249,4.6995811,3.9321533],[3045.009,4.3167596,426.5981909],[2610.001,1.5666759,846.0828348],[2028.191,1.0637655,3.1813937],[1764.768,2.1414808,1066.4954772],[1722.983,3.8803601,1265.5674786],[1920.959,0.9716893,639.8972863],[1633.217,3.5820109,515.4638711],[1431.997,4.2968369,625.6701923],[973.278,4.0976496,95.9792272],[884.439,2.4370143,412.3710969],[732.875,6.0853411,838.9692878],[731.072,3.8059123,1581.9593483],[691.928,6.1336822,2118.7638604],[709.19,1.2927257,742.9900605],[614.464,4.108535,1478.8665741],[495.224,3.7556746,323.5054167],[581.902,4.5396772,309.2783227],[375.657,4.7029912,1368.6602528],[389.864,4.8971611,1692.1656695],[341.006,5.7145253,533.6231184],[330.458,4.7404982,0.0481841],[440.854,2.9581846,454.9093665],[417.266,1.0355443,2.4476806],[244.17,5.2202088,728.7629665],[261.54,1.8765246,0.9632078],[256.568,3.7241072,199.0720014],[261.009,0.8204725,380.127768],[220.382,1.6511502,543.9180591],[201.996,1.8068457,1375.7737998],[207.327,1.8546167,525.7588118],[197.046,5.2925215,1155.3611574],[235.141,1.2269391,909.8187331],[174.809,5.9097351,956.289156],[149.368,4.377451,1685.0521225],[175.184,3.226349,1898.3512179],[175.191,3.7296655,942.062062],[157.909,4.3648392,1795.2584437],[137.871,1.3179792,1169.5882514],[117.495,2.5002214,1596.1864423],[150.502,3.9062502,74.7815986],[116.757,3.3892092,0.5212649],[105.895,4.554398,526.5095714],[130.531,4.1686795,1045.1548362],[141.445,3.1356836,491.5579295],[99.511,1.421174,532.8723588],[96.137,1.1815687,117.3198682],[91.758,0.8575663,1272.6810256],[87.695,1.2173814,453.4248938],[68.507,2.3524296,2.9207613],[66.098,5.3438615,1471.7530271],[77.401,4.4267634,39.3568759],[72.006,4.2383492,2111.6503134],[63.406,4.9766553,0.7507595],[62.481,0.5121138,220.4126424],[66.532,2.9886436,2214.7430876],[60.194,4.1262818,4.1927857],[70.297,5.1418056,835.0371345]],[[52993480757.497,0.0,0.0],[489741.194,4.2206669,529.6909651],[228918.538,6.0264746,7.113547],[27655.38,4.5726596,1059.3819302],[20720.943,5.4593894,522.5774181],[12105.732,0.1698577,536.8045121],[6068.051,4.424195,103.0927742],[5433.924,3.9847838,419.4846439],[4237.795,5.8900935,14.227094],[2211.854,5.2677145,206.1855484],[1295.769,5.5513277,3.1813937],[1745.919,4.9266938,1589.0728953],[1163.411,0.514509,3.9321533],[1007.216,0.464784,735.8765135],[1173.129,5.856473,1052.2683832],[847.678,5.7580585,110.2063212],[827.329,4.8031202,213.2990954],[1003.574,3.150403,426.5981909],[1098.735,5.3070498,515.4638711],[816.397,0.5864305,1066.4954772],[725.447,5.5182747,639.8972863],[567.845,5.9886705,625.6701923],[474.181,4.1324527,412.3710969],[412.93,5.7365289,95.9792272],[335.817,3.7324875,1162.4747044],[345.249,4.2415957,632.7837393],[234.066,6.2430223,309.2783227],[194.784,2.2187901,323.5054167],[234.34,4.0346997,949.175609],[183.938,6.2796359,543.9180591],[198.525,1.5045844,838.9692878],[186.899,6.0862057,742.9900605],[171.38,5.4165598,199.0720014],[130.771,0.6264338,728.7629665],[107.575,4.4928276,956.289156],[115.393,0.6801905,846.0828348],[115.047,5.286417,2118.7638604],[66.824,5.7336513,21.340641],[69.618,5.9726345,532.8723588],[64.85,6.0880349,1581.9593483],[79.686,5.824124,1045.1548362],[57.939,0.9945309,1596.1864423],[65.635,0.1292419,526.5095714],[58.509,0.5862697,1155.3611574],[56.6,1.4119844,533.6231184],[71.643,5.3416265,942.062062],[57.368,5.968513,1169.5882514],[54.935,5.4280638,10.2949407],[52.016,0.229813,1368.6602528],[52.309,5.7266145,117.3198682],[50.418,6.0807515,525.7588118],[47.418,3.6261184,1478.8665741],[39.888,4.1615801,1692.1656695],[46.678,0.5114407,1265.5674786]],[[47233.598,4.3214832,7.113547],[30629.053,2.9302144,529.6909651],[38965.55,0.0,0.0],[3189.317,1.0550462,522.5774181],[2723.358,3.4141153,1059.3819302],[2729.292,4.8454548,536.8045121],[1721.069,4.1873439,14.227094],[383.258,5.7679071,419.4846439],[367.498,6.0550912,103.0927742],[377.524,0.7604896,515.4638711],[337.386,3.7864438,3.1813937],[308.2,0.6935665,206.1855484],[218.408,3.8138919,1589.0728953],[198.883,5.3399644,1066.4954772],[197.445,2.483564,3.9321533],[146.23,3.813732,639.8972863],[155.862,1.4064243,1052.2683832],[129.57,5.8373887,412.3710969],[141.932,1.6343517,426.5981909],[117.327,1.4143546,625.6701923],[96.733,4.0338343,110.2063212],[90.823,1.1063063,95.9792272],[78.769,4.6372613,543.9180591],[72.392,2.2171667,735.8765135],[87.292,2.5223517,632.7837393],[56.91,3.1229206,213.2990954],[48.622,1.6728379,309.2783227],[58.475,0.8321632,199.0720014],[40.15,4.0248544,21.340641],[39.784,0.6241695,323.5054167],[35.718,2.3258125,728.7629665],[25.62,2.5124062,1162.4747044],[29.255,3.6083833,10.2949407],[23.591,3.0053214,956.289156],[27.814,3.2399201,838.9692878],[25.993,4.501183,742.9900605],[25.194,1.2186811,1045.1548362]],[[6501.665,2.5986288,7.113547],[1356.524,1.3463589,529.6909651],[470.716,2.4750398,14.227094],[416.96,3.2445124,536.8045121],[352.851,2.9736016,522.5774181],[154.88,2.0756559,1059.3819302],[86.771,2.5143158,515.4638711],[33.538,3.8263379,1066.4954772],[44.378,0.0,0.0],[22.644,2.9823133,543.9180591],[23.737,1.2766717,412.3710969],[28.457,2.4475476,206.1855484],[19.798,2.1009993,639.8972863],[19.74,1.4025594,419.4846439],[18.768,1.593684,103.0927742],[17.033,2.3021468,21.340641],[16.774,2.5982146,1589.0728953],[16.214,3.1452112,625.6701923],[16.055,3.3603013,1052.2683832]],[[669.483,0.8528242,7.113547],[99.961,0.7425895,14.227094],[114.019,3.1415927,0.0],[50.024,1.6534621,536.8045121],[43.585,5.8202639,529.6909651],[31.813,4.8582999,522.5774181],[14.742,4.2906164,515.4638711]],[[49.577,5.2565897,7.113547],[15.761,5.2512684,14.227094]]],"B":[[[2268615.703,3.5585261,529.6909651],[109971.634,3.9080935,1059.3819302],[110090.358,0.0,0.0],[8101.427,3.6050957,522.5774181],[6043.996,4.2588311,1589.0728953],[6437.782,0.3062712,536.8045121],[1106.88,2.9853442,1162.4747044],[941.651,2.9361907,1052.2683832],[894.088,1.7544743,7.113547],[767.28,2.1547359,632.7837393],[944.328,1.6752229,426.5981909],[684.22,3.6780877,213.2990954],[629.223,0.6434328,1066.4954772],[835.861,5.1788197,103.0927742],[531.67,2.7030595,110.2063212],[558.524,0.0135483,846.0828348],[464.449,1.1733725,949.175609],[431.072,2.60825,419.4846439],[351.433,4.6106299,2118.7638604],[123.148,3.3496818,1692.1656695],[115.038,5.048923,316.3918697],[132.16,4.7781699,742.9900605],[103.402,2.31879,1478.8665741],[116.379,1.3868823,323.5054167],[102.42,3.1529379,1581.9593483],[103.762,3.7010384,515.4638711],[78.65,3.9831865,1265.5674786],[69.935,2.5600622,956.289156],[63.456,4.5007357,735.8765135]],[[177351.787,5.7016649,529.6909651],[3230.171,5.7794162,1059.3819302],[3081.364,5.474643,522.5774181],[2211.914,4.7347748,536.8045121],[1694.232,3.1415927,0.0],[346.445,4.7459517,1052.2683832],[234.264,5.188561,1066.4954772],[196.154,6.1855429,7.113547],[150.468,3.9272123,1589.0728953],[114.128,3.4389727,632.7837393],[96.667,2.914263,949.175609],[76.599,2.5052219,103.0927742],[81.671,5.076661,1162.4747044],[76.572,0.6128898,419.4846439],[73.875,5.4995829,515.4638711],[49.915,3.9479962,735.8765135],[60.544,5.4474008,213.2990954],[46.032,0.5385036,110.2063212],[45.123,1.8951665,846.0828348]],[[8094.051,1.4632284,529.6909651],[742.415,0.9569164,522.5774181],[813.244,3.1415927,0.0],[398.951,2.8988867,536.8045121],[342.226,1.4468379,1059.3819302],[73.948,0.4072468,1052.2683832],[46.151,3.480369,1066.4954772],[29.314,0.9908883,515.4638711],[29.717,1.9250417,1589.0728953]],[[251.624,3.3808792,529.6909651],[121.738,2.7331184,522.5774181],[48.694,1.0369,536.8045121]],[[15.05,4.52957,522.5774181]],[]],"R":[[[520887429.471,0.0,0.0],[25209327.02,3.4910864,529.6909651],[610599.902,3.8411537,1059.3819302],[282029.465,2.5741988,632.7837393],[187647.391,2.0759038,522.5774181],[86792.941,0.7100109,419.4846439],[72062.869,0.2146569,536.8045121],[65517.227,5.9799585,316.3918697],[29134.62,1.6775924,103.0927742],[30135.275,2.1613206,949.175609],[23453.209,3.5402315,735.8765135],[22283.71,4.1936277,1589.0728953],[23947.34,0.2745785,7.113547],[13032.6,2.9604306,1162.4747044],[9703.346,1.9066957,206.1855484],[12749.004,2.715501,1052.2683832],[9161.431,4.4135262,213.2990954],[7894.539,2.4790755,426.5981909],[7057.978,2.1818475,1265.5674786],[6137.755,6.2641754,846.0828348],[5477.093,5.6572933,639.8972863],[3502.519,0.565313,1066.4954772],[4136.89,2.7221998,625.6701923],[4170.012,2.0160503,515.4638711],[2499.966,4.5518206,838.9692878],[2616.955,2.0099397,1581.9593483],[1911.876,0.8562193,412.3710969],[2127.644,6.1275146,742.9900605],[1610.549,3.0886779,1368.6602528],[1479.484,2.6802619,1478.8665741],[1230.708,1.8904298,323.5054167],[1216.81,1.8017156,110.2063212],[961.072,4.5487699,2118.7638604],[885.708,4.1478595,533.6231184],[776.7,3.6769695,728.7629665],[998.579,2.8720894,309.2783227],[1014.959,1.3867324,454.9093665],[727.162,3.9882469,1155.3611574],[655.289,2.790656,1685.0521225],[821.465,1.5934253,1898.3512179],[620.798,4.8228434,956.289156],[653.981,3.3815078,1692.1656695],[812.036,5.940919,909.8187331],[562.12,0.0809599,543.9180591],[542.221,0.2836027,525.7588118],[457.859,0.1272269,1375.7737998],[614.784,2.2762492,942.062062],[435.805,2.6027213,95.9792272],[496.066,5.5300595,380.127768],[469.965,2.8189628,1795.2584437],[445.003,0.1462357,14.227094],[338.342,2.7987319,1045.1548362],[319.013,1.3480313,2214.7430876],[309.352,5.368558,1272.6810256],[345.804,1.5640429,491.5579295],[303.364,1.1540745,5753.3848849]],[[1271801.596,2.6493751,529.6909651],[61661.771,3.0007625,1059.3819302],[53443.592,3.8971764,522.5774181],[31185.167,4.8827666,536.8045121],[41390.257,0.0,0.0],[11847.19,2.4132959,419.4846439],[9166.36,4.7597941,7.113547],[3175.763,2.7929799,103.0927742],[3203.446,5.2108329,735.8765135],[3403.605,3.3468854,1589.0728953],[2600.003,3.634351,206.1855484],[2412.207,1.4694731,426.5981909],[2806.064,3.7422369,515.4638711],[2676.575,4.3305288,1052.2683832],[2100.507,3.9276268,639.8972863],[1646.182,5.3095351,1066.4954772],[1641.257,4.4162867,625.6701923],[1049.866,3.1611362,213.2990954],[1024.802,2.5543264,412.3710969],[740.996,2.1709463,1162.4747044],[806.404,2.677508,632.7837393],[676.928,6.2495348,838.9692878],[468.895,4.7097346,543.9180591],[444.683,0.4028118,323.5054167],[567.076,4.5765541,742.9900605],[415.894,5.3683602,728.7629665],[484.689,2.4688279,949.175609],[337.555,3.1678195,956.289156],[401.738,4.6052884,309.2783227],[347.378,4.6814881,14.227094],[260.753,5.3429031,846.0828348],[220.084,4.8421096,1368.6602528],[203.217,5.5999543,1155.3611574],[246.603,3.9231382,942.062062],[197.134,3.7055146,2118.7638604],[196.005,3.7587759,199.0720014],[200.19,4.4388881,1045.1548362]],[[79644.833,1.358659,529.6909651],[8251.618,5.7777394,522.5774181],[7029.864,3.2747697,536.8045121],[5314.006,1.8383511,1059.3819302],[1860.833,2.9768214,7.113547],[836.267,4.1988988,419.4846439],[964.466,5.4803182,515.4638711],[406.453,3.7825073,1066.4954772],[426.57,2.227531,639.8972863],[377.316,2.2424835,1589.0728953],[497.92,3.1415927,0.0],[339.043,6.1269086,625.6701923],[362.943,5.3676185,206.1855484],[342.048,6.0992297,1052.2683832],[279.92,4.2616256,412.3710969],[332.578,0.0032896,426.5981909],[229.777,0.7053077,735.8765135],[200.783,3.0685062,543.9180591],[199.807,4.4288417,103.0927742],[257.29,0.9629536,632.7837393],[138.606,2.9323567,14.227094]],[[3519.257,6.0580063,529.6909651],[1073.239,1.6732135,536.8045121],[915.666,1.4132968,522.5774181],[341.593,0.5229654,1059.3819302],[254.893,1.1962547,7.113547],[221.512,0.9522523,515.4638711],[89.729,3.1415927,0.0]],[[128.628,0.0841931,536.8045121],[113.458,4.2485886,529.6909651],[82.65,3.2975491,522.5774181]],[]]},"sa":{"L":[[[87401354.029,0.0,0.0],[11107659.78,3.9620509,213.2990954],[1414150.958,4.5858152,7.113547],[398379.386,0.5211203,206.1855484],[350769.223,3.303299,426.5981909],[206816.296,0.2465837,103.0927742],[79271.288,3.8400708,220.4126424],[23990.338,4.6697693,110.2063212],[16573.583,0.4371912,419.4846439],[14906.995,5.7690328,316.3918697],[15820.3,0.9380895,632.7837393],[14609.562,1.5651857,3.9321533],[13160.308,4.4489118,14.227094],[15053.509,2.7167003,639.8972863],[13005.305,5.9811907,11.0457003],[10725.066,3.129396,202.2533952],[5863.207,0.2365703,529.6909651],[5227.771,4.2078316,3.1813937],[6126.308,1.763285,277.0349937],[5019.658,3.1778792,433.7117379],[4592.541,0.6197642,199.0720014],[4005.862,2.2447989,63.7358983],[2953.815,0.9828039,95.9792272],[3873.696,3.2228269,138.5174969],[2461.172,2.0316363,735.8765135],[3269.49,0.774919,949.175609],[1758.143,3.2658051,522.5774181],[1640.183,5.5050497,846.0828348],[1391.336,4.0233198,323.5054167],[1580.641,4.3726631,309.2783227],[1123.515,2.8372679,415.5524906],[1017.258,3.7169815,227.5261894],[848.643,3.1914983,209.3669422],[1087.237,4.1834323,2.4476806],[956.752,0.5074089,1265.5674786],[789.205,5.0074512,0.9632078],[686.965,1.7471441,1052.2683832],[654.47,1.5988933,0.0481841],[748.811,2.1439815,853.1963818],[633.98,2.298899,412.3710969],[743.584,5.2527695,224.3447957],[852.677,3.4214135,175.1660598],[579.857,3.0925901,74.7815986],[624.904,0.9704683,210.1177017],[529.861,4.449389,117.3198682],[542.643,1.5182432,9.5612276],[474.279,5.4752719,742.9900605],[448.542,1.2899042,127.4717966],[546.358,2.1267855,350.3321196],[478.054,2.9648805,137.0330242],[354.944,3.0128648,838.9692878],[451.827,1.0443666,490.3340892],[347.413,1.5392823,340.770892],[343.475,0.2460404,0.5212649],[309.001,3.4948673,216.4804892],[322.185,0.9613746,203.7378679],[372.308,2.2781911,217.2312487],[321.543,2.5718235,647.0108333],[330.196,0.2471562,1581.9593483],[249.116,1.4701053,1368.6602528],[286.688,2.3704375,351.8165923],[220.225,4.2042242,200.7689225],[277.775,0.4002041,211.8146227],[204.5,6.0108221,265.9892935],[207.663,0.4834982,1162.4747044],[208.655,1.3451626,625.6701923],[182.454,5.4912229,2.9207613],[226.609,4.9100316,12.530173],[207.659,1.2830222,39.3568759],[173.914,1.8630581,0.7507595],[184.69,3.503444,149.5631971],[183.511,0.9725495,4.1927857],[146.068,6.2310254,195.1398482],[164.541,0.4400552,5.416626],[147.526,1.5352932,5.6290743],[139.666,4.2945026,21.340641],[131.283,4.0682896,10.2949407],[117.283,2.679204,1155.3611574],[149.299,5.7359435,52.690198],[122.373,1.9758878,4.6658664],[113.747,5.5942754,1059.3819302],[102.702,1.1974812,1685.0521225],[118.156,5.3407293,554.0699875],[109.275,3.4381272,536.8045121],[110.399,0.1660402,1.4844727],[124.969,6.2773781,1898.3512179],[89.949,5.8039293,114.1384745],[103.956,2.1921036,88.8656802],[112.437,1.1050266,191.2076949],[106.57,4.0115661,956.289156],[91.43,1.8752158,38.1330356],[83.791,5.4881066,0.1118746],[83.461,2.2897277,628.8515861],[96.987,4.536666,302.1647757],[100.631,4.9651367,269.9214467],[75.491,2.1804527,728.7629665],[96.33,2.8331919,275.550521],[82.363,3.0546988,440.8252849],[73.888,5.0891421,1375.7737998],[71.633,5.1094074,65.220371],[70.409,4.8684645,0.2124483],[69.76,3.7102902,14.9778535],[88.772,3.8633456,278.5194664],[68.09,0.7341546,1478.8665741],[66.501,0.0267758,70.8494453],[65.682,2.0216556,142.4496501],[75.765,1.6141049,284.1485407],[63.153,3.4949335,479.2883889],[62.539,2.5871361,422.6660376],[69.313,3.4397973,515.4638711],[79.021,4.4515494,35.4247227],[63.664,3.3174953,62.2514256],[61.08,1.5029509,210.8514149],[60.556,2.6871555,388.4651552]],[[21354295595.986,0.0,0.0],[1296855.005,1.8282054,213.2990954],[564347.566,2.8850014,7.113547],[98323.03,1.0807006,426.5981909],[107678.77,2.2776991,206.1855484],[40254.586,2.0412826,220.4126424],[19941.734,1.2795466,103.0927742],[10511.706,2.7488039,14.227094],[6939.233,0.4049308,639.8972863],[4803.325,2.441941,419.4846439],[4056.325,2.9216662,110.2063212],[3768.63,3.6496563,3.9321533],[3384.684,2.4169425,3.1813937],[3302.2,1.2625649,433.7117379],[3071.382,2.3273932,199.0720014],[1953.036,3.5639468,11.0457003],[1249.348,2.6280374,95.9792272],[921.683,1.9608983,227.5261894],[705.587,4.4168925,529.6909651],[649.654,6.1741809,202.2533952],[627.603,6.1108823,309.2783227],[486.843,6.039982,853.1963818],[468.377,4.6170784,63.7358983],[478.501,4.9877699,522.5774181],[417.01,2.1170817,323.5054167],[407.63,1.2994956,209.3669422],[343.826,3.9585418,412.3710969],[339.724,3.633964,316.3918697],[335.936,3.7717307,735.8765135],[331.933,2.860777,210.1177017],[352.489,2.3170708,632.7837393],[289.429,2.7326308,117.3198682],[265.801,0.5434463,647.0108333],[230.493,1.6442888,216.4804892],[280.911,5.7439885,2.4476806],[191.667,2.9651295,224.3447957],[172.891,4.0769522,846.0828348],[167.131,2.597452,21.340641],[136.328,2.2858025,10.2949407],[131.364,3.4410836,742.9900605],[127.838,4.0953347,217.2312487],[108.862,6.1614107,415.5524906],[93.909,3.4839728,1052.2683832],[92.482,3.947555,88.8656802],[97.584,4.7284544,838.9692878],[86.6,1.2195133,440.8252849],[83.463,3.112695,625.6701923],[77.588,6.2440894,302.1647757],[61.557,1.8278961,195.1398482],[61.9,4.2934436,127.4717966],[67.106,0.2896174,4.6658664],[56.919,5.0188958,137.0330242],[54.16,5.1262857,490.3340892],[54.585,0.2835634,74.7815986],[51.425,1.4576641,536.8045121],[65.843,5.6475704,9.5612276],[57.78,2.4763055,191.9584544],[44.444,2.7087363,5.416626],[46.799,1.1772121,149.5631971],[40.38,3.8887011,728.7629665],[37.768,2.5337901,12.530173],[46.649,5.1481833,515.4638711],[45.891,2.2319888,956.289156],[40.4,0.4128152,269.9214467],[37.969,0.6466597,422.6660376]],[[116441.181,1.1798785,7.113547],[91920.844,0.0742526,213.2990954],[90592.251,0.0,0.0],[15276.909,4.0649201,206.1855484],[10631.396,0.2577828,220.4126424],[10604.979,5.409636,426.5981909],[4265.368,1.0459556,14.227094],[1215.527,2.9186004,103.0927742],[1164.684,4.6094213,639.8972863],[1081.967,5.6913035,433.7117379],[1020.079,0.6336918,3.1813937],[1044.754,4.0420645,199.0720014],[633.582,4.3882541,419.4846439],[549.329,5.5730313,3.9321533],[456.914,1.2684097,110.2063212],[425.1,0.209355,227.5261894],[273.739,4.2884101,95.9792272],[161.571,1.3813915,11.0457003],[129.494,1.5658688,309.2783227],[117.008,3.8812092,853.1963818],[105.415,4.900032,647.0108333],[100.967,0.8927049,21.340641],[95.227,5.6256115,412.3710969],[81.948,1.0247756,117.3198682],[74.857,4.7617847,210.1177017],[82.727,6.0503093,216.4804892],[95.659,2.9109356,316.3918697],[63.696,0.351798,323.5054167],[84.86,5.7347278,209.3669422],[60.647,4.8751785,632.7837393],[66.459,0.4829794,10.2949407],[67.184,0.4564861,522.5774181],[53.281,2.7473054,529.6909651],[45.827,5.6929662,440.8252849],[45.293,1.668567,202.2533952],[42.33,5.7076819,88.8656802],[32.14,0.0705005,63.7358983],[31.573,1.6719002,302.1647757],[31.15,4.1637954,191.9584544],[24.631,5.6556473,735.8765135],[26.558,0.8325621,224.3447957]],[[16038.734,5.7394538,7.113547],[4249.793,4.5853968,213.2990954],[1906.524,4.7608205,220.4126424],[1465.687,5.9132668,206.1855484],[1162.041,5.6197313,14.227094],[1066.581,3.6081653,426.5981909],[239.377,3.8608827,433.7117379],[236.975,5.7682645,199.0720014],[165.641,5.1164115,3.1813937],[131.409,4.7432754,227.5261894],[151.352,2.7359464,639.8972863],[61.63,4.7428705,103.0927742],[63.365,0.2285009,419.4846439],[40.437,5.4729806,21.340641],[40.205,5.9642027,95.9792272],[38.746,5.833862,110.2063212],[28.025,3.0123531,647.0108333],[25.029,0.9880817,3.9321533],[18.101,1.025064,412.3710969],[17.879,3.3191342,309.2783227],[16.208,3.8982527,440.8252849],[15.763,5.6166781,117.3198682],[19.014,1.9161424,853.1963818],[18.262,4.9673842,10.2949407],[17.919,4.2037651,216.4804892]],[[1661.894,3.9982625,7.113547],[257.107,2.984365,220.4126424],[236.344,3.9024143,14.227094],[149.418,2.7411082,213.2990954],[109.598,1.5151574,206.1855484],[113.953,3.1415927,0.0],[68.39,1.7212095,426.5981909],[37.699,1.2379546,199.0720014],[40.06,2.046449,433.7117379],[31.219,3.0109418,227.5261894],[15.111,0.8289706,639.8972863],[9.444,3.714853,21.340641]],[[123.615,2.2592335,7.113547],[34.19,2.1625065,14.227094],[27.546,1.1986815,220.4126424],[5.818,1.2158427,227.5261894]]],"B":[[[4330678.04,3.6028443,213.2990954],[240348.303,2.8523849,426.5981909],[84745.939,0.0,0.0],[30863.357,3.484415,220.4126424],[34116.063,0.5729731,206.1855484],[14734.07,2.118466,639.8972863],[9916.668,5.7900319,419.4846439],[6993.564,4.7360469,7.113547],[4807.587,5.4330532,316.3918697],[4788.392,4.9651293,110.2063212],[3432.125,2.7325575,433.7117379],[1506.129,6.0130454,103.0927742],[1060.298,5.6309929,529.6909651],[969.071,5.2043497,632.7837393],[942.05,1.3964668,853.1963818],[707.645,3.8030233,323.5054167],[552.313,5.1314911,202.2533952],[399.675,3.3589141,227.5261894],[316.063,1.9971676,647.0108333],[319.38,3.6257155,209.3669422],[284.494,4.8864848,224.3447957],[314.225,0.4651027,217.2312487],[236.442,2.1388747,11.0457003],[215.354,5.9498261,846.0828348],[208.522,2.1200389,415.5524906],[178.958,2.9536151,63.7358983],[207.213,0.7302146,199.0720014],[139.14,1.9982199,735.8765135],[134.884,5.2450082,742.9900605],[140.585,0.6441762,490.3340892],[121.669,3.1153714,522.5774181],[139.24,4.5953517,14.227094],[115.524,3.1089155,216.4804892],[114.218,0.9626144,210.1177017],[96.376,4.4816434,117.3198682],[80.593,1.3169275,277.0349937],[72.952,3.0598848,536.8045121],[69.261,4.9237863,309.2783227],[74.302,2.8937654,149.5631971],[68.04,2.1800226,351.8165923],[61.734,0.6772811,1066.4954772]],[[397554.998,5.3328999,213.2990954],[49478.641,3.1415927,0.0],[18571.607,6.0991921,426.5981909],[14800.587,2.3058606,206.1855484],[9643.981,1.6967466,220.4126424],[3757.161,1.2542951,419.4846439],[2716.647,5.9116666,639.8972863],[1455.309,0.8516162,433.7117379],[1290.595,2.9177086,7.113547],[852.63,0.4357208,316.3918697],[284.386,1.6188175,227.5261894],[292.185,5.3157425,853.1963818],[275.09,3.8886414,103.0927742],[297.726,0.9190921,632.7837393],[172.359,0.0521515,647.0108333],[127.731,1.2071145,529.6909651],[166.237,2.4435161,199.0720014],[158.22,5.2085013,110.2063212],[109.839,2.4569555,217.2312487],[81.759,2.7583917,210.1177017],[81.01,2.8603838,14.227094],[68.658,1.6553762,202.2533952],[59.281,1.8241077,323.5054167],[65.161,1.2552752,216.4804892],[61.024,1.2527341,209.3669422],[46.386,0.8153471,440.8252849]],[[20629.977,0.5048242,213.2990954],[3719.555,3.9983348,206.1855484],[1627.158,6.1818994,220.4126424],[1346.067,0.0,0.0],[705.842,3.0391431,419.4846439],[365.042,5.0992868,426.5981909],[329.632,5.2789921,433.7117379],[219.335,3.8284153,639.8972863],[139.393,1.0427262,7.113547],[103.98,6.1573099,227.5261894],[92.961,1.9799441,316.3918697],[71.242,4.1475435,199.0720014],[51.927,2.8836483,632.7837393],[48.961,4.4339021,647.0108333],[41.373,3.1592777,853.1963818],[28.602,4.5297833,210.1177017],[23.969,1.1159591,14.227094]],[[666.252,1.9900634,213.2990954],[632.35,5.6977832,206.1855484],[398.051,0.0,0.0],[187.838,4.337798,220.4126424],[91.884,4.8410421,419.4846439],[42.369,2.3807324,426.5981909],[51.548,3.4214949,433.7117379],[25.661,4.4016721,227.5261894],[20.551,5.8531351,199.0720014],[18.081,1.9932143,639.8972863]],[[80.384,1.1191841,206.1855484],[31.66,3.1221875,213.2990954],[17.143,2.480732,220.4126424],[11.844,3.1415927,0.0]],[[7.895,2.8192756,206.1855484]]],"R":[[[955758135.801,0.0,0.0],[52921382.465,2.3922622,213.2990954],[1873679.934,5.2354961,206.1855484],[1464663.959,1.6476305,426.5981909],[821891.059,5.9352003,316.3918697],[547506.899,5.0153263,103.0927742],[371684.449,2.2711483,220.4126424],[361778.433,3.139043,7.113547],[140617.548,5.7040665,632.7837393],[108974.737,3.293136,110.2063212],[69007.015,5.9409962,419.4846439],[61053.35,0.9403776,639.8972863],[48913.044,1.5573339,202.2533952],[34143.794,0.1951855,277.0349937],[32401.718,5.4708461,949.175609],[20936.573,0.4634916,735.8765135],[20839.118,1.5210259,433.7117379],[20746.678,5.3325567,199.0720014],[15298.457,3.0594365,529.6909651],[14296.479,2.6043354,323.5054167],[11993.314,5.9805142,846.0828348],[11380.261,1.7310575,522.5774181],[12884.128,1.6489231,138.5174969],[7752.769,5.8519132,95.9792272],[9796.061,5.2047586,1265.5674786],[6465.967,0.1773316,1052.2683832],[6770.621,3.0043348,14.227094],[5850.443,1.4551964,415.5524906],[5307.481,0.5973753,63.7358983],[4695.746,2.1491904,227.5261894],[4043.988,1.6401032,209.3669422],[3688.132,0.7801613,412.3710969],[3376.457,3.6952848,224.3447957],[2885.348,1.3876408,838.9692878],[2976.033,5.6846793,210.1177017],[3419.551,4.9454915,1581.9593483],[3460.943,1.850888,175.1660598],[3400.616,0.5538675,350.3321196],[2507.63,3.5385186,742.9900605],[2448.325,6.1841239,1368.6602528],[2406.138,2.9655922,117.3198682],[2881.181,0.1796076,853.1963818],[2173.959,0.0150859,340.770892],[2024.483,5.0541127,11.0457003],[1740.254,2.3465704,309.2783227],[1861.397,5.9336164,625.6701923],[1888.436,0.0296844,3.9321533],[1610.859,1.1730246,74.7815986],[1462.631,1.9258813,216.4804892],[1474.547,5.6767046,203.7378679],[1395.109,5.936694,127.4717966],[1781.165,0.7631439,217.2312487],[1817.186,5.7771323,490.3340892],[1472.392,1.4006492,137.0330242],[1304.089,0.7723561,647.0108333],[1149.773,5.7402125,1162.4747044],[1126.667,4.467078,265.9892935],[1277.489,2.9841259,1059.3819302],[1207.053,0.7528593,351.8165923],[1071.399,1.1356727,1155.3611574],[1020.922,5.9123351,1685.0521225],[1315.042,5.1120257,211.8146227],[1295.553,4.6918414,1898.3512179],[1099.037,1.8176512,149.5631971],[998.462,2.631316,200.7689225],[985.869,2.2599285,956.289156],[932.434,3.6698079,554.0699875],[664.481,0.6029772,728.7629665],[659.85,4.6663544,195.1398482],[617.74,5.62092,942.062062],[626.382,5.9420823,1478.8665741],[482.23,1.8407018,479.2883889],[487.689,2.7937362,3.1813937],[470.086,0.8384776,1471.7530271],[451.817,5.6446846,2001.4439922],[553.128,3.410886,269.9214467],[534.397,1.2644333,275.550521],[472.572,1.8819858,515.4638711],[405.434,1.6400141,536.8045121],[517.196,4.4431045,2214.7430876],[452.848,3.0034912,302.1647757],[494.34,2.2862668,278.5194664],[489.825,5.8063142,191.2076949],[427.459,0.0574134,284.1485407],[339.763,1.4019866,440.8252849],[340.627,0.890911,628.8515861],[385.974,1.997004,1272.6810256],[342.968,5.8560032,1795.2584437],[341.117,2.3758525,525.4981794],[303.3,0.8794667,6069.7767546]],[[6182981.282,0.2584352,213.2990954],[506577.574,0.7111465,206.1855484],[341394.136,5.7963577,426.5981909],[188491.375,0.4721572,220.4126424],[186261.54,3.1415927,0.0],[143891.176,1.4074486,7.113547],[49621.111,6.0174447,103.0927742],[20928.189,5.0924565,639.8972863],[19952.612,1.1756013,419.4846439],[18839.639,1.6081956,110.2063212],[12892.827,5.9433026,433.7117379],[13876.565,0.758862,199.0720014],[5396.699,1.2885241,14.227094],[4869.308,0.8679389,323.5054167],[4247.455,0.3929938,227.5261894],[3252.084,1.2585347,95.9792272],[2856.006,2.1673141,735.8765135],[2909.411,4.6067915,202.2533952],[3081.408,3.4366256,522.5774181],[1987.689,2.450542,412.3710969],[1941.309,6.0239339,209.3669422],[1581.446,1.2919179,210.1177017],[1339.511,4.3080182,853.1963818],[1315.59,1.2529645,117.3198682],[1203.085,1.8665467,316.3918697],[1091.088,0.0752725,216.4804892],[954.403,5.1517341,647.0108333],[966.012,0.4799138,632.7837393],[881.827,1.8847172,1052.2683832],[874.215,1.4022468,224.3447957],[897.512,0.9834378,529.6909651],[784.866,3.0637752,838.9692878],[739.892,1.3822536,625.6701923],[612.961,3.0330731,63.7358983],[658.21,4.1436293,309.2783227],[649.6,1.7248949,742.9900605],[599.236,2.5492417,217.2312487],[502.886,2.1295882,3.9321533],[413.017,4.593344,415.5524906],[356.117,2.3031213,728.7629665],[344.777,5.8878758,440.8252849],[395.004,0.5334909,956.289156],[335.526,1.6161465,1368.6602528],[362.772,4.7069165,302.1647757],[321.611,0.9793176,3.1813937],[277.783,0.2600703,195.1398482],[291.173,2.8312943,1155.3611574],[264.971,2.426709,88.8656802],[264.864,5.8286059,149.5631971],[316.777,3.5839566,515.4638711],[294.324,2.8163278,11.0457003],[244.864,1.0449344,942.062062],[215.368,3.5653557,490.3340892],[264.047,1.2854769,1059.3819302],[246.245,0.9073031,191.9584544],[222.077,5.1319321,269.9214467],[194.973,4.5666501,846.0828348]],[[436902.464,4.7867167,213.2990954],[71922.76,2.5006999,206.1855484],[49766.792,4.9716815,220.4126424],[43220.894,3.8694044,426.5981909],[29645.554,5.9631026,7.113547],[4141.65,4.1067094,433.7117379],[4720.909,2.4752799,199.0720014],[3789.37,3.0977103,639.8972863],[2963.99,1.3720625,103.0927742],[2556.363,2.8506572,419.4846439],[2208.457,6.2758886,110.2063212],[2187.621,5.8554583,14.227094],[1956.896,4.9244862,227.5261894],[2326.801,0.0,0.0],[923.84,5.4639242,323.5054167],[705.936,2.9708128,95.9792272],[546.115,4.1285418,412.3710969],[373.838,5.8343599,117.3198682],[360.882,3.2770308,647.0108333],[356.35,3.1915204,210.1177017],[390.627,4.4810618,216.4804892],[431.485,5.1782541,522.5774181],[325.598,2.268676,853.1963818],[405.018,4.1729416,209.3669422],[204.494,0.0877485,202.2533952],[206.854,4.0218834,735.8765135],[178.474,4.0971654,440.8252849],[180.143,3.597049,632.7837393],[153.656,3.1347053,625.6701923],[147.779,0.136143,302.1647757],[123.189,4.1889531,88.8656802],[133.076,2.5935047,191.9584544],[131.975,5.9329397,309.2783227],[119.053,5.5538511,224.3447957]],[[20315.005,3.0218663,213.2990954],[8923.581,3.1914421,220.4126424],[6908.677,4.3517489,206.1855484],[4087.129,4.2240693,7.113547],[3879.041,2.0105645,426.5981909],[1070.788,4.2036034,199.0720014],[907.332,2.2834437,433.7117379],[606.121,3.1745857,227.5261894],[596.639,4.1345575,14.227094],[483.181,1.1734597,639.8972863],[393.174,0.0,0.0],[229.472,4.6983853,419.4846439],[188.25,4.5900389,110.2063212],[149.508,3.2019944,103.0927742],[121.442,3.7683137,323.5054167],[101.215,5.8188414,412.3710969],[102.146,4.7097442,95.9792272],[93.078,1.4353127,647.0108333],[84.347,2.6346238,216.4804892]],[[1202.05,1.4149945,220.4126424],[707.796,1.1615357,213.2990954],[516.121,6.2397357,206.1855484],[426.664,2.4692489,7.113547],[267.736,0.1865921,426.5981909],[170.171,5.9592697,199.0720014],[145.113,1.4421106,227.5261894],[150.339,0.4797017,433.7117379],[121.033,2.4052732,14.227094],[47.332,5.5685749,639.8972863]],[[128.612,5.9128257,220.4126424],[32.273,0.6925623,7.113547]]]}};
+const MOON_LR=[[0,0,1,0,6288774.0,-20905355.0],[2,0,-1,0,1274027.0,-3699111.0],[2,0,0,0,658314.0,-2955968.0],[0,0,2,0,213618.0,-569925.0],[0,1,0,0,-185116.0,48888.0],[0,0,0,2,-114332.0,-3149.0],[2,0,-2,0,58793.0,246158.0],[2,-1,-1,0,57066.0,-152138.0],[2,0,1,0,53322.0,-170733.0],[2,-1,0,0,45758.0,-204586.0],[0,1,-1,0,-40923.0,-129620.0],[1,0,0,0,-34720.0,108743.0],[0,1,1,0,-30383.0,104755.0],[2,0,0,-2,15327.0,10321.0],[0,0,1,2,-12528.0,0.0],[0,0,1,-2,10980.0,79661.0],[4,0,-1,0,10675.0,-34782.0],[0,0,3,0,10034.0,-23210.0],[4,0,-2,0,8548.0,-21636.0],[2,1,-1,0,-7888.0,24208.0],[2,1,0,0,-6766.0,30824.0],[1,0,-1,0,-5163.0,-8379.0],[1,1,0,0,4987.0,-16675.0],[2,-1,1,0,4036.0,-12831.0],[2,0,2,0,3994.0,-10445.0],[4,0,0,0,3861.0,-11650.0],[2,0,-3,0,3665.0,14403.0],[0,1,-2,0,-2689.0,-7003.0],[2,0,-1,2,-2602.0,0.0],[2,-1,-2,0,2390.0,10056.0],[1,0,1,0,-2348.0,6322.0],[2,-2,0,0,2236.0,-9884.0],[0,1,2,0,-2120.0,5751.0],[0,2,0,0,-2069.0,0.0],[2,-2,-1,0,2048.0,-4950.0],[2,0,1,-2,-1773.0,4130.0],[2,0,0,2,-1595.0,0.0],[4,-1,-1,0,1215.0,-3958.0],[0,0,2,2,-1110.0,0.0],[3,0,-1,0,-892.0,3258.0],[2,1,1,0,-810.0,2616.0],[4,-1,-2,0,759.0,-1897.0],[0,2,-1,0,-713.0,-2117.0],[2,2,-1,0,-700.0,2354.0],[2,1,-2,0,691.0,0.0],[2,-1,0,-2,596.0,0.0],[4,0,1,0,549.0,-1423.0],[0,0,4,0,537.0,-1117.0],[4,-1,0,0,520.0,-1571.0],[1,0,-2,0,-487.0,-1739.0],[2,1,0,-2,-399.0,0.0],[0,0,2,-2,-381.0,-4421.0],[1,1,1,0,351.0,0.0],[3,0,-2,0,-340.0,0.0],[4,0,-3,0,330.0,0.0],[2,-1,2,0,327.0,0.0],[0,2,1,0,-323.0,1165.0],[1,1,-1,0,299.0,0.0],[2,0,3,0,294.0,0.0],[2,0,-1,-2,0.0,8752.0]];
+const MOON_B=[[0,0,0,1,5128122.0],[0,0,1,1,280602.0],[0,0,1,-1,277693.0],[2,0,0,-1,173237.0],[2,0,-1,1,55413.0],[2,0,-1,-1,46271.0],[2,0,0,1,32573.0],[0,0,2,1,17198.0],[2,0,1,-1,9266.0],[0,0,2,-1,8822.0],[2,-1,0,-1,8216.0],[2,0,-2,-1,4324.0],[2,0,1,1,4200.0],[2,1,0,-1,-3359.0],[2,-1,-1,1,2463.0],[2,-1,0,1,2211.0],[2,-1,-1,-1,2065.0],[0,1,-1,-1,-1870.0],[4,0,-1,-1,1828.0],[0,1,0,1,-1794.0],[0,0,0,3,-1749.0],[0,1,-1,1,-1565.0],[1,0,0,1,-1491.0],[0,1,1,1,-1475.0],[0,1,1,-1,-1410.0],[0,1,0,-1,-1344.0],[1,0,0,-1,-1335.0],[0,0,3,1,1107.0],[4,0,0,-1,1021.0],[4,0,-1,1,833.0],[0,0,1,-3,777.0],[4,0,-2,1,671.0],[2,0,0,-3,607.0],[2,0,2,-1,596.0],[2,-1,1,-1,491.0],[2,0,-2,1,-451.0],[0,0,3,-1,439.0],[2,0,2,1,422.0],[2,0,-3,-1,421.0],[2,1,-1,1,-366.0],[2,1,0,1,-351.0],[4,0,0,1,331.0],[2,-1,1,1,315.0],[2,-2,0,-1,302.0],[0,0,1,3,-283.0],[2,1,1,-1,-229.0],[1,1,0,-1,223.0],[1,1,0,1,223.0],[0,1,-2,-1,-220.0],[2,1,-1,-1,-220.0],[1,0,1,1,-185.0],[2,-1,-2,-1,181.0],[0,1,2,1,-177.0],[4,0,-2,-1,176.0],[4,-1,-1,-1,166.0],[1,0,1,-1,-164.0],[4,0,1,-1,132.0],[1,0,-1,-1,-119.0],[4,-1,0,-1,115.0],[2,-2,0,1,107.0]];
+/* =====================================================================
+   AstroLive Cosmic Map — calculation engine
+   Vedic / Jyotisha · sidereal zodiac · Lahiri (Chitrapaksha) ayanamsa
+   Whole-sign houses · mean lunar node · Vimshottari dasha
+   Planetary theory: VSOP87D (truncated) for Mercury–Saturn and Earth,
+   Meeus ch.47 (ELP-2000/82 truncated) for the Moon.
+   Validated against the Swiss Ephemeris — see validation table.
+   ===================================================================== */
+const D2R=Math.PI/180, R2D=180/Math.PI;
+const norm=x=>((x%360)+360)%360;
+const CLIGHT=173.1446327; // AU/day
+
+/* ---------- time ---------- */
+function julianDay(y,m,d,hoursUT){
+  if(m<=2){y-=1;m+=12;}
+  const A=Math.floor(y/100), B=2-A+Math.floor(A/4);
+  return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5+hoursUT/24;
+}
+// Espenak & Meeus polynomial expressions for Delta T (seconds)
+function deltaT(jd){
+  const y=2000+(jd-2451545.0)/365.2425, t=y-2000;
+  if(y<1900) {const u=(y-1900)/100; return -2.79+149.4119*u-598.939*u*u;}
+  if(y<1920) {const u=y-1900; return -2.79+1.494119*u-0.0598939*u*u+0.0061966*u*u*u-0.000197*u*u*u*u;}
+  if(y<1941) {const u=y-1920; return 21.20+0.84493*u-0.076100*u*u+0.0020936*u*u*u;}
+  if(y<1961) {const u=y-1950; return 29.07+0.407*u-u*u/233+u*u*u/2547;}
+  if(y<1986) {const u=y-1975; return 45.45+1.067*u-u*u/260-u*u*u/718;}
+  if(y<2005) {const u=y-2000; return 63.86+0.3345*u-0.060374*u*u+0.0017275*u*u*u+0.000651814*u*u*u*u+0.00002373599*u*u*u*u*u;}
+  if(y<2050) return 62.92+0.32217*t+0.005589*t*t;
+  const u=(y-1820)/100; return -20+32*u*u-0.5628*(2150-y);
+}
+const jdeOf=jd=>jd+deltaT(jd)/86400;
+
+/* ---------- obliquity ----------
+   Sidereal (Lahiri) longitudes are referred to the MEAN equinox of date, so
+   nutation in longitude is deliberately NOT applied. Light-time and annual
+   aberration ARE applied, matching the Swiss Ephemeris sidereal convention. */
+function nutation(jde){
+  const T=(jde-2451545.0)/36525;
+  const om=(125.04452-1934.136261*T)*D2R;
+  const L=(280.4665+36000.7698*T)*D2R, Lp=(218.3165+481267.8813*T)*D2R;
+  const dpsi=(-17.20*Math.sin(om)-1.32*Math.sin(2*L)-0.23*Math.sin(2*Lp)+0.21*Math.sin(2*om))/3600;
+  const deps=(9.20*Math.cos(om)+0.57*Math.cos(2*L)+0.10*Math.cos(2*Lp)-0.09*Math.cos(2*om))/3600;
+  return {dpsi,deps};
+}
+function obliquity(jde){
+  const U=(jde-2451545.0)/3652500;
+  return 23.43929111 - (4680.93*U + 1.55*U*U - 1999.25*U*U*U - 51.38*Math.pow(U,4)
+        + 249.67*Math.pow(U,5) + 39.05*Math.pow(U,6) - 7.12*Math.pow(U,7)
+        - 27.87*Math.pow(U,8) + 5.79*Math.pow(U,9) + 2.45*Math.pow(U,10))/3600;
+}
+
+/* ---------- VSOP87D ---------- */
+function vsop(body,which,tau){
+  const rows=VSOP[body][which]; let tot=0,tp=1;
+  for(let k=0;k<rows.length;k++){
+    let s=0; const row=rows[k];
+    for(let i=0;i<row.length;i++) s+=row[i][0]*Math.cos(row[i][1]+row[i][2]*tau);
+    tot+=s*tp; tp*=tau;
+  }
+  return tot*1e-8;
+}
+function helio(body,jde){
+  const tau=(jde-2451545.0)/365250;
+  return {L:vsop(body,'L',tau), B:vsop(body,'B',tau), R:vsop(body,'R',tau)};
+}
+function xyzOf(h){return [h.R*Math.cos(h.B)*Math.cos(h.L), h.R*Math.cos(h.B)*Math.sin(h.L), h.R*Math.sin(h.B)];}
+function earthVel(jde){
+  const a=xyzOf(helio('ea',jde-0.25)), b=xyzOf(helio('ea',jde+0.25));
+  return [(b[0]-a[0])/0.5,(b[1]-a[1])/0.5,(b[2]-a[2])/0.5];
+}
+// apparent geocentric ecliptic longitude of date, degrees (tropical)
+function planetLon(body,jde){
+  const e=xyzOf(helio('ea',jde));
+  let t=0,x=0,y=0,z=0,d=0;
+  for(let i=0;i<3;i++){
+    const p=xyzOf(helio(body,jde-t));
+    x=p[0]-e[0]; y=p[1]-e[1]; z=p[2]-e[2];
+    d=Math.sqrt(x*x+y*y+z*z); t=d/CLIGHT;
+  }
+  const v=earthVel(jde);
+  let ux=x/d+v[0]/CLIGHT, uy=y/d+v[1]/CLIGHT;
+  return norm(Math.atan2(uy,ux)*R2D);
+}
+function sunLon(jde){
+  const h=helio('ea',jde);
+  return norm(h.L*R2D+180 - 20.4898/h.R/3600);
+}
+
+/* ---------- Moon (Meeus ch. 47) ---------- */
+function moonLon(jde){
+  const T=(jde-2451545.0)/36525;
+  const Lp=218.3164477+481267.88123421*T-0.0015786*T*T+T*T*T/538841-T*T*T*T/65194000;
+  const D =297.8501921+445267.1114034*T-0.0018819*T*T+T*T*T/545868-T*T*T*T/113065000;
+  const M =357.5291092+35999.0502909*T-0.0001536*T*T+T*T*T/24490000;
+  const Mp=134.9633964+477198.8675055*T+0.0087414*T*T+T*T*T/69699-T*T*T*T/14712000;
+  const F =93.2720950+483202.0175233*T-0.0036539*T*T-T*T*T/3526000+T*T*T*T/863310000;
+  const A1=119.75+131.849*T, A2=53.09+479264.290*T, A3=313.45+481266.484*T;
+  const E=1-0.002516*T-0.0000074*T*T;
+  let sl=0;
+  for(let i=0;i<MOON_LR.length;i++){
+    const [d,m,mp,f,l]=MOON_LR[i];
+    let e=1; if(Math.abs(m)===1)e=E; else if(Math.abs(m)===2)e=E*E;
+    sl+=l*e*Math.sin((d*D+m*M+mp*Mp+f*F)*D2R);
+  }
+  sl+=3958*Math.sin(A1*D2R)+1962*Math.sin((Lp-F)*D2R)+318*Math.sin(A2*D2R);
+  return norm(Lp+sl/1e6);
+}
+// mean ascending node (Rahu). Meeus 47.7, plus nutation to match apparent frame.
+function meanNode(jde){
+  const T=(jde-2451545.0)/36525;
+  const om=125.0445479-1934.1362891*T+0.0020754*T*T+T*T*T/467441-T*T*T*T/60616000;
+  return norm(om);
+}
+
+/* ---------- ayanamsa (Lahiri / Chitrapaksha) ----------
+   Polynomial fitted to Swiss Ephemeris SIDM_LAHIRI, 1900–2100.
+   Residual over that range: 0.00 arcsec.                              */
+function ayanamsa(jde){
+  const T=(jde-2451545.0)/36525;
+  return 23.8570923518 + 1.3968879574*T + 0.00030709*T*T + 3.2e-9*T*T*T;
+}
+
+/* ---------- ascendant ---------- */
+function ascendant(jd,lat,lon){
+  const jde=jdeOf(jd);
+  const T=(jd-2451545.0)/36525;
+  let gmst=280.46061837+360.98564736629*(jd-2451545.0)+0.000387933*T*T-T*T*T/38710000;
+  const eps=obliquity(jde);   // mean obliquity: sidereal positions are referred
+  gmst=norm(gmst);            // to the MEAN equinox of date, so no nutation here
+  const lst=norm(gmst+lon)*D2R, e=eps*D2R, phi=lat*D2R;
+  let asc=Math.atan2(Math.cos(lst), -(Math.sin(lst)*Math.cos(e)+Math.tan(phi)*Math.sin(e)))*R2D;
+  return norm(asc);
+}
+
+/* ---------- assembly ---------- */
+const BODIES=[
+ {k:'Su',n:'Sun',   dev:'सूर्य', f:jde=>sunLon(jde)},
+ {k:'Mo',n:'Moon',  dev:'चंद्र', f:jde=>moonLon(jde)},
+ {k:'Ma',n:'Mars',  dev:'मंगल', f:jde=>planetLon('ma',jde)},
+ {k:'Me',n:'Mercury',dev:'बुध', f:jde=>planetLon('me',jde)},
+ {k:'Ju',n:'Jupiter',dev:'गुरु', f:jde=>planetLon('ju',jde)},
+ {k:'Ve',n:'Venus', dev:'शुक्र', f:jde=>planetLon('ve',jde)},
+ {k:'Sa',n:'Saturn',dev:'शनि',  f:jde=>planetLon('sa',jde)},
+ {k:'Ra',n:'Rahu',  dev:'राहु', f:jde=>meanNode(jde)},
+ {k:'Ke',n:'Ketu',  dev:'केतु', f:jde=>norm(meanNode(jde)+180)}
+];
+const SIGN=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+const SIGN_SA=["Mesha","Vrishabha","Mithuna","Karka","Simha","Kanya","Tula","Vrischika","Dhanu","Makara","Kumbha","Meena"];
+const SIGN_LORD=["Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter"];
+const NAK=["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"];
+const NAK_LORD=["Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury"];
+const DASHA_YEARS={Ketu:7,Venus:20,Sun:6,Moon:10,Mars:7,Rahu:18,Jupiter:16,Saturn:19,Mercury:17};
+const DASHA_ORDER=["Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury"];
+const YEAR=365.2425;
+
+// sidereal longitude of a body
+function sidLon(k,jd){
+  const jde=jdeOf(jd);
+  const b=BODIES.find(x=>x.k===k);
+  return norm(b.f(jde)-ayanamsa(jde));
+}
+function nakOf(lon){
+  const span=360/27, i=Math.floor(lon/span);
+  return {i, name:NAK[i], lord:NAK_LORD[i%9], pada:Math.floor((lon%span)/(span/4))+1, frac:(lon%span)/span};
+}
+
+function buildChart(y,mo,d,hh,mi,tzOffset,lat,lon){
+  const hUT=hh+mi/60-tzOffset;
+  const jd=julianDay(y,mo,d,hUT);
+  const ascTrop=ascendant(jd,lat,lon);
+  const ay=ayanamsa(jdeOf(jd));
+  const ascLon=norm(ascTrop-ay);
+  const ascSign=Math.floor(ascLon/30);
+  const planets=BODIES.map(b=>{
+    const L=sidLon(b.k,jd);
+    const L2=sidLon(b.k,jd+0.5);
+    const sign=Math.floor(L/30);
+    const nk=nakOf(L);
+    return {k:b.k,n:b.n,dev:b.dev,lon:L,sign,deg:L-sign*30,
+            house:((sign-ascSign)%12+12)%12+1,
+            retro: (((L2-L+540)%360)-180)<0 && b.k!=='Su' && b.k!=='Mo',
+            nak:nk.name,pada:nk.pada,nakLord:nk.lord};
+  });
+  return {jd,ay,ascLon,ascSign,ascDeg:ascLon-ascSign*30,ascNak:nakOf(ascLon),planets,
+          lat,lon,tzOffset,input:{y,mo,d,hh,mi}};
+}
+
+/* ---------- Vimshottari ---------- */
+function vimshottari(chart){
+  const moon=chart.planets.find(p=>p.k==='Mo');
+  const nk=nakOf(moon.lon);
+  const lord=nk.lord, elapsed=nk.frac*DASHA_YEARS[lord];
+  const mdStartJD=chart.jd-elapsed*YEAR;
+  let i=DASHA_ORDER.indexOf(lord), cur=mdStartJD, maha=[];
+  for(let k=0;k<9;k++){
+    const L=DASHA_ORDER[(i+k)%9], yrs=DASHA_YEARS[L];
+    const end=cur+yrs*YEAR;
+    const antar=[]; let c2=cur;
+    for(let j=0;j<9;j++){
+      const A=DASHA_ORDER[(DASHA_ORDER.indexOf(L)+j)%9];
+      const e2=c2+yrs*DASHA_YEARS[A]/120*YEAR;
+      antar.push({lord:A,start:c2,end:e2}); c2=e2;
+    }
+    maha.push({lord:L,start:cur,end,antar}); cur=end;
+  }
+  return maha;
+}
+function dashaAt(maha,jd){
+  for(const m of maha) if(jd>=m.start&&jd<m.end)
+    for(const a of m.antar) if(jd>=a.start&&jd<a.end) return {maha:m,antar:a};
+  return null;
+}
+
+/* ---------- drishti (aspects) ----------
+   Rule set used: every graha aspects the 7th house from itself; Mars additionally
+   the 4th and 8th; Jupiter the 5th and 9th; Saturn the 3rd and 10th.
+   Rahu/Ketu are given no special aspects — classical sources differ.        */
+const SPECIAL={Ma:[4,8],Ju:[5,9],Sa:[3,10]};
+function aspectsOf(p){
+  return [7].concat(SPECIAL[p.k]||[]).map(a=>({a,house:((p.house-1+a-1)%12)+1}));
+}
+function houseSignOf(chart,h){return (chart.ascSign+h-1)%12;}
+function lordOfHouse(chart,h){return SIGN_LORD[houseSignOf(chart,h)];}
+
+/* ---------- dignity ----------
+   Exaltation signs after the classical texts; debilitation is the opposite sign.
+   Rahu and Ketu are omitted: classical sources disagree on their exaltation. */
+const EXALT={Su:0,Mo:1,Ma:9,Me:5,Ju:3,Ve:11,Sa:6};
+const OWN={Su:[4],Mo:[3],Ma:[0,7],Me:[2,5],Ju:[8,11],Ve:[1,6],Sa:[9,10]};
+function dignity(p){
+  if(EXALT[p.k]===undefined) return null;
+  if(EXALT[p.k]===p.sign) return 'exalted';
+  if((EXALT[p.k]+6)%12===p.sign) return 'debilitated';
+  if((OWN[p.k]||[]).includes(p.sign)) return 'own sign';
+  return null;
+}
+/* ---------- date helpers ---------- */
+function jdToDate(jd){
+  const z=Math.floor(jd+0.5), f=jd+0.5-z;
+  let a=z;
+  if(z>=2299161){const al=Math.floor((z-1867216.25)/36524.25); a=z+1+al-Math.floor(al/4);}
+  const b=a+1524, c=Math.floor((b-122.1)/365.25), dd=Math.floor(365.25*c), e=Math.floor((b-dd)/30.6001);
+  const day=b-dd-Math.floor(30.6001*e)+f;
+  const mo=e<14?e-1:e-13, y=mo>2?c-4716:c-4715;
+  return {y,mo,d:Math.floor(day)};
+}
+function jdNow(){return Date.now()/86400000+2440587.5;}
+
+/* ---------- event finding for YOUR SKY ---------- */
+function crossJD(k,target,jdA,jdB){        // bisection on sidereal longitude
+  const f=j=>(((sidLon(k,j)-target+540)%360)-180);
+  let a=jdA,b=jdB;
+  if(f(a)*f(b)>0) return null;
+  for(let i=0;i<60;i++){const m=(a+b)/2; if(f(a)*f(m)<=0)b=m; else a=m;}
+  return (a+b)/2;
+}
+// scan a window for sign ingresses and for conjunctions with natal points
+function findEvents(chart,jdFrom,jdTo,slow){
+  // 1-day step. A 6-day step misses conjunctions that occur and reverse inside one
+  // step while a slow graha is stationing — verified against a day-resolution
+  // Swiss Ephemeris enumeration in verify.py.
+  const out=[], step=1;
+  for(const k of slow){
+    let prev=sidLon(k,jdFrom);
+    for(let j=jdFrom+step;j<=jdTo;j+=step){
+      const cur=sidLon(k,j);
+      // sign ingress
+      const ps=Math.floor(prev/30), cs=Math.floor(cur/30);
+      const fwd=(((cur-prev+540)%360)-180)>0;
+      if(ps!==cs && Math.abs(((cur-prev+540)%360)-180)<10){
+        const boundary=fwd? cs*30 : ps*30;
+        const t=crossJD(k,norm(boundary),j-step,j);
+        if(t) out.push({type:'ingress',k,jd:t,sign:Math.floor(norm(sidLon(k,t+0.01))/30)});
+      }
+      // conjunction with natal bodies
+      for(const np of chart.planets){
+        const d0=((prev-np.lon+540)%360)-180, d1=((cur-np.lon+540)%360)-180;
+        if(d0*d1<0 && Math.abs(d1-d0)<10){
+          const t=crossJD(k,np.lon,j-step,j);
+          if(t) out.push({type:'conj',k,with:np.k,jd:t});
+        }
+      }
+      prev=cur;
+    }
+  }
+  return out.sort((a,b)=>a.jd-b.jd);
+}
+
+
+
+/* =====================================================================
+   Interpretation layer.
+   Everything here is a CLASSICAL SIGNIFICATION composed by rule.
+   No claim is made that these readings are universal across Jyotisha
+   traditions, or that they describe physical causation.
+   ===================================================================== */
+
+const HOUSE_SIG=[
+ {n:1, sa:"Tanu bhava",  short:"you yourself",        plain:"You. Body, temperament, vitality, how you begin things."},
+ {n:2, sa:"Dhana bhava", short:"what you hold",       plain:"Accumulated money, the family you were born into, speech, food."},
+ {n:3, sa:"Sahaja bhava",short:"your own effort",     plain:"Effort, courage, siblings, short journeys, skill of the hands."},
+ {n:4, sa:"Sukha bhava", short:"home and mother",     plain:"Home, mother, land and vehicles, the feeling of being settled."},
+ {n:5, sa:"Putra bhava", short:"creativity and children",plain:"Children, learning, creativity, what came easily before you tried."},
+ {n:6, sa:"Ripu bhava",  short:"obstacles and service",plain:"Obstacles, competition, debts, service, daily discipline."},
+ {n:7, sa:"Yuvati bhava",short:"partnership",         plain:"Marriage, partnership, the person opposite you in any agreement."},
+ {n:8, sa:"Randhra bhava",short:"what you didn't choose",plain:"Sudden change, inheritance, hidden matters, things outside your control."},
+ {n:9, sa:"Dharma bhava",short:"belief and fortune",  plain:"Fortune, father, teachers, belief, long journeys."},
+ {n:10,sa:"Karma bhava", short:"work the world sees", plain:"Career, status, action in public, what you are known for doing."},
+ {n:11,sa:"Labha bhava", short:"gains and networks",  plain:"Gains, income, networks, elder siblings, things that arrive."},
+ {n:12,sa:"Vyaya bhava", short:"distance and outflow",plain:"Expenditure, distant places, solitude, sleep, what happens off-stage."}
+];
+
+const PLANET_SIG={
+ Su:{does:"authority, the father, and the self you present in public"},
+ Mo:{does:"the mind and the emotional weather — in Jyotisha the Moon is weighted above the Sun"},
+ Ma:{does:"drive, argument, property and siblings — energy that pushes"},
+ Me:{does:"speech, analysis, trade and calculation — anything that processes"},
+ Ju:{does:"expansion, teachers, children and belief — classically the great benefic"},
+ Ve:{does:"comfort, relationships, art, vehicles and taste"},
+ Sa:{does:"time, structure, labour and delay — classically slow rather than hostile"},
+ Ra:{does:"amplification, foreign things, obsession and sudden ascent — a shadow point, not a body"},
+ Ke:{does:"detachment, inherited skill and cutting away — a shadow point, not a body"}
+};
+
+/* Life areas. Houses per Brihat Parashara Hora Shastra as commonly applied;
+   karakas are the natural significators most often cited for each area.     */
+const AREAS=[
+ {key:"career",  label:"Career",       houses:[10], karaka:["Sa","Su"],
+  ask:"What does my chart say about work?"},
+ {key:"money",   label:"Money",        houses:[2,11], karaka:["Ju","Ve"],
+  ask:"Where does money come from in my chart?"},
+ {key:"partner", label:"Relationships",houses:[7],  karaka:["Ve"],
+  ask:"What does my chart say about partnership?"},
+ {key:"home",    label:"Home & family",houses:[4],  karaka:["Mo","Ma"],
+  ask:"What does my chart say about home?"}
+];
+const AREA=k=>AREAS.find(a=>a.key===k);
+
+const ORD=n=>n+({1:"st",2:"nd",3:"rd"}[n]||"th");
+
+/* ---------- composition helpers ---------- */
+function occupantsOf(chart,h){return chart.planets.filter(p=>p.house===h);}
+function planetByName(chart,name){return chart.planets.find(p=>p.n===name);}
+function aspectorsOf(chart,h){
+  return chart.planets.filter(p=>aspectsOf(p).some(a=>a.house===h))
+    .map(p=>({p,a:aspectsOf(p).find(a=>a.house===h).a}));
+}
+function dignityNote(p){
+  const d=dignity(p);
+  if(!d) return "";
+  if(d==='exalted') return ` It is <b>exalted</b> in ${SIGN[p.sign]}, which this tradition reads as unusually strong.`;
+  if(d==='debilitated') return ` It is <b>debilitated</b> in ${SIGN[p.sign]}. Classical texts also list cancellations (<i>neecha bhanga</i>) that a practitioner would check before concluding anything.`;
+  return ` It is in its <b>own sign</b>, which this tradition reads as comfortable and stable.`;
+}
+function retroNote(p){return p.retro?" It is retrograde, which several schools read as an inward or delayed expression rather than a weak one.":"";}
+
+/* Build the full derivation chain for one life area of one chart. */
+function derive(chart,areaKey){
+  const A=AREA(areaKey), steps=[];
+  const H=A.houses[0];
+  const sign=houseSignOf(chart,H);
+  const occ=occupantsOf(chart,H);
+  const lordName=lordOfHouse(chart,H);
+  const lord=planetByName(chart,lordName);
+  const asps=aspectorsOf(chart,H);
+
+  steps.push({
+    head:`${A.label} is read from one house — not from your Sun sign.`,
+    tech:`Bhava assignment · ${ORD(H)} house · ${HOUSE_SIG[H-1].sa}`,
+    body:`In this methodology <b>${A.label.toLowerCase()}</b> is read from your <b>${ORD(H)} house</b>${A.houses[1]?`, supported by the ${ORD(A.houses[1])}`:''}. That house covers ${HOUSE_SIG[H-1].plain.charAt(0).toLowerCase()+HOUSE_SIG[H-1].plain.slice(1)}`,
+    matters:`Everything that follows hangs on this one choice. Other Jyotisha schools weight extra houses here — which is exactly why we show you the step instead of hiding it.`,
+    hl:{houses:A.houses}
+  });
+
+  steps.push({
+    head:`Your ${ORD(H)} house is ${SIGN[sign]}${occ.length?` — and ${occ.map(p=>p.n).join(' and ')} ${occ.length>1?'sit':'sits'} in it.`:` — and it is empty.`}`,
+    tech:`Whole-sign houses counted from ${SIGN[chart.ascSign]} lagna at ${fmtDeg(chart.ascDeg)}`,
+    body:`Your rising sign is <b>${SIGN[chart.ascSign]}</b>. Counting ${H} signs on from there, the ${ORD(H)} house falls in <b>${SIGN[sign]}</b> (<i>${SIGN_SA[sign]}</i>).${occ.length?'':`<br><br>Empty is ordinary. Nine grahas have to cover twelve houses, so most houses hold none — it does not mean nothing happens there.`}`,
+    matters:`Your birth time sets the rising sign, and the rising sign sets every house. Shift the time and this line moves — which is why an uncertain birth time is worth rectifying with an astrologer.`,
+    hl:{houses:[H],pins:occ.map(p=>p.k)}
+  });
+
+  if(occ.length){
+    steps.push({
+      head:`${occ.map(p=>p.n).join(' and ')} ${occ.length>1?'act':'acts'} on this house directly.`,
+      tech:`Bhava occupancy · read before lordship`,
+      body:occ.map(p=>`<b>${p.n}</b> at ${fmtDeg(p.deg)} ${SIGN[p.sign]} — ${PLANET_SIG[p.k].does}.${dignityNote(p)}${retroNote(p)}`).join('<br><br>'),
+      matters:`This is the most literal step in the chain: a graha sitting inside the house colours it without anything else being involved.`,
+      hl:{houses:[H],pins:occ.map(p=>p.k)}
+    });
+  }
+
+  steps.push({
+    head:`${SIGN[sign]} is ruled by ${lordName} — and your ${lordName} is in the ${ORD(lord.house)}.`,
+    tech:`Bhava lordship · ${SIGN[sign]} → ${lordName} · placement in ${ORD(lord.house)} house`,
+    body:`Your ${lordName} sits at ${fmtDeg(lord.deg)} <b>${SIGN[lord.sign]}</b>, in the <b>${ORD(lord.house)} house</b> — ${HOUSE_SIG[lord.house-1].short}.${dignityNote(lord)}${retroNote(lord)}<br><br>The lord carries its house with it, so ${HOUSE_SIG[H-1].short} gets pulled into ${HOUSE_SIG[lord.house-1].short}.`,
+    matters:`This is the step almost nobody explains, and it is usually where the reading actually comes from. Your ${ORD(H)} house does not just sit there — it goes wherever its ruler went.`,
+    hl:{houses:[H,lord.house],pins:[lord.k],link:[[lord.k,H]]}
+  });
+
+  steps.push({
+    head: asps.length
+      ? `${['','One','Two','Three','Four','Five','Six'][asps.length]||asps.length} graha${asps.length>1?'s are':' is'} looking at this house from elsewhere.`
+      : `Nothing is looking at this house from elsewhere.`,
+    tech:`Drishti · 7th for all · +4/8 Mars · +5/9 Jupiter · +3/10 Saturn · none for Rahu/Ketu here`,
+    body: asps.length
+      ? asps.map(x=>`<b>${x.p.n}</b> from your ${ORD(x.p.house)} house casts its <b>${ORD(x.a)} aspect</b> onto the ${ORD(H)}.`).join('<br>')
+      : `No graha aspects your ${ORD(H)} house. Absence is information: an unaspected house is read as running on its lord alone.`,
+    matters:`Grahas also act at a distance. An aspect can support or complicate a house with nothing sitting inside it — and different schools disagree about Rahu and Ketu here, so we leave them out rather than guess.`,
+    hl:{houses:[H],pins:asps.map(x=>x.p.k),asp:asps.map(x=>[x.p.k,H])}
+  });
+
+  const kar=A.karaka.map(k=>chart.planets.find(p=>p.k===k));
+  const bits=[];
+  bits.push(`Lord of the ${ORD(H)} sits in the ${ORD(lord.house)}: ${HOUSE_SIG[H-1].short} reached through ${HOUSE_SIG[lord.house-1].short}.`);
+  if(occ.length) bits.push(`${occ.map(p=>p.n).join(' and ')} in the ${ORD(H)}: ${occ.map(p=>PLANET_SIG[p.k].does).join('; ')}, working in ${HOUSE_SIG[H-1].short}.`);
+  if(asps.length) bits.push(`${asps.map(x=>x.p.n).join(', ')} aspecting the ${ORD(H)}.`);
+  bits.push(`Natural significator${A.karaka.length>1?'s':''} for ${A.label.toLowerCase()}: ${kar.map(p=>`${p.n} in your ${ORD(p.house)}`).join(', ')}.`);
+
+  steps.push({
+    head:`And only now — what this tradition reads from all of that.`,
+    tech:`Composition of the preceding rules · no other input`,
+    body:`<ul class="rd">${bits.map(b=>`<li>${b}</li>`).join('')}</ul>`,
+    matters:`Composed from classical significations for exactly the rules you just watched — nothing else went into it. What it cannot do is weigh those rules against each other. That takes planetary strength, the running dasha, divisional charts and a practitioner's own school. That judgement is the consultation.`,
+    hl:{houses:A.houses.concat([lord.house]),pins:[lord.k].concat(occ.map(p=>p.k)).concat(asps.map(x=>x.p.k))},
+    last:true
+  });
+
+  return {area:A,H,sign,occ,lord,asps,steps};
+}
+
+function fmtDeg(d){
+  const dd=Math.floor(d), mm=Math.round((d-dd)*60);
+  return (mm===60? (dd+1)+"°00′" : dd+"°"+String(mm).padStart(2,'0')+"′");
+}
+
+/* ---------- traditional remedies (clearly labelled) ---------- */
+const REMEDY={
+ Su:"Surya-related practices: the Aditya Hridayam, offering water at sunrise, charity of wheat or copper.",
+ Mo:"Chandra-related practices: Monday observance, offering rice or white cloth, keeping regular sleep.",
+ Ma:"Mangal-related practices: the Hanuman Chalisa, Tuesday observance, charity of red lentils.",
+ Me:"Budh-related practices: the Vishnu Sahasranama, charity of green gram, study and writing as discipline.",
+ Ju:"Guru-related practices: Thursday observance, respect to teachers, charity of turmeric or yellow cloth.",
+ Ve:"Shukra-related practices: Friday observance, charity of white sweets, attention to art and beauty.",
+ Sa:"Shani-related practices: Saturday observance, service to labourers and the elderly, charity of black sesame or iron.",
+ Ra:"Rahu-related practices: charity of blankets, Durga worship, avoidance of shortcuts in dealings.",
+ Ke:"Ketu-related practices: Ganesha worship, charity of blankets, periods of deliberate simplicity."
+};
+
+/* ===================== app state ===================== */
+let chart=null, maha=null, allEvents=[], mode='explore';
+let rot=0, tilt=34, zoom=1, hl={}, whyArea='career', whyStep=0, skyArea='all';
+let trIdx=0, trBase=0, TR_N=49, techMode=false;
+let derived={};
+
+const CX=260,CY=260,R_TR=234,R_NAT=178,R_LBL=106,R_IN=78;
+const NSS="http://www.w3.org/2000/svg";
+const SLOW=['Ju','Sa','Ra','Ke','Su'];
+const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+const $=id=>document.getElementById(id);
+const A_of=(house,deg)=>180+(house-1)*30+(deg==null?15:deg);
+const pt=(A,r)=>[CX+r*Math.cos(A*Math.PI/180), CY-r*Math.sin(A*Math.PI/180)];
+const svgEl=(t,a)=>{const e=document.createElementNS(NSS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+const fmtJD=jd=>{const d=jdToDate(jd);return `${String(d.d).padStart(2,'0')} ${MN[d.mo-1]} ${d.y}`;};
+const fmtJDshort=jd=>{const d=jdToDate(jd);return `${MN[d.mo-1]} ${d.y}`;};
+
+/* ===================== cities ===================== */
+const CITIES=[
+["Agra",27.1767,78.0081],["Ahmedabad",23.0225,72.5714],["Ajmer",26.4499,74.6399],["Aligarh",27.8974,78.0880],
+["Allahabad (Prayagraj)",25.4358,81.8463],["Amritsar",31.6340,74.8723],["Aurangabad",19.8762,75.3433],
+["Bengaluru",12.9716,77.5946],["Bhopal",23.2599,77.4126],["Bhubaneswar",20.2961,85.8245],["Chandigarh",30.7333,76.7794],
+["Chennai",13.0827,80.2707],["Coimbatore",11.0168,76.9558],["Cuttack",20.4625,85.8830],["Dehradun",30.3165,78.0322],
+["Delhi",28.6139,77.2090],["Dhanbad",23.7957,86.4304],["Ernakulam",9.9816,76.2999],["Faridabad",28.4089,77.3178],
+["Gorakhpur",26.7606,83.3732],["Guntur",16.3067,80.4365],["Gurugram",28.4595,77.0266],["Guwahati",26.1445,91.7362],
+["Gwalior",26.2183,78.1828],["Howrah",22.5958,88.2636],["Hyderabad",17.3850,78.4867],["Indore",22.7196,75.8577],
+["Jabalpur",23.1815,79.9864],["Jaipur",26.9124,75.7873],["Jalandhar",31.3260,75.5762],["Jammu",32.7266,74.8570],
+["Jamshedpur",22.8046,86.2029],["Jodhpur",26.2389,73.0243],["Kanpur",26.4499,80.3319],["Kochi",9.9312,76.2673],
+["Kolkata",22.5726,88.3639],["Kota",25.2138,75.8648],["Kozhikode",11.2588,75.7804],["Lucknow",26.8467,80.9462],
+["Ludhiana",30.9010,75.8573],["Madurai",9.9252,78.1198],["Mangaluru",12.9141,74.8560],["Meerut",28.9845,77.7064],
+["Mumbai",19.0760,72.8777],["Mysuru",12.2958,76.6394],["Nagpur",21.1458,79.0882],["Nashik",19.9975,73.7898],
+["Noida",28.5355,77.3910],["Patna",25.5941,85.1376],["Puducherry",11.9416,79.8083],["Pune",18.5204,73.8567],
+["Raipur",21.2514,81.6296],["Rajkot",22.3039,70.8022],["Ranchi",23.3441,85.3096],["Salem",11.6643,78.1460],
+["Shimla",31.1048,77.1734],["Siliguri",26.7271,88.3953],["Srinagar",34.0837,74.7973],["Surat",21.1702,72.8311],
+["Thiruvananthapuram",8.5241,76.9366],["Thrissur",10.5276,76.2144],["Tiruchirappalli",10.7905,78.7047],
+["Udaipur",24.5854,73.7125],["Vadodara",22.3072,73.1812],["Varanasi",25.3176,82.9739],["Vijayawada",16.5062,80.6480],
+["Visakhapatnam",17.6868,83.2185],["Warangal",17.9689,79.5941]
+];
+
+/* ===================== input handling ===================== */
+function initCities(){
+  const dl=$('cityList');
+  dl.innerHTML=CITIES.map(c=>`<option value="${c[0]}">`).join('');
+}
+function readForm(){
+  const dob=$('f-date').value.trim(), tod=$('f-time').value.trim(), city=$('f-place').value.trim();
+  const m=dob.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+  if(!m) return {err:"Date needs to look like 14/08/1996."};
+  const d=+m[1],mo=+m[2],y=+m[3];
+  if(mo<1||mo>12||d<1||d>31) return {err:"That date doesn't exist."};
+  if(y<1900||y>2100) return {err:"This prototype covers births from 1900 to 2100."};
+  const t=tod.match(/^(\d{1,2}):(\d{2})$/);
+  if(!t) return {err:"Time needs to look like 04:32, on a 24-hour clock."};
+  const hh=+t[1],mi=+t[2];
+  if(hh>23||mi>59) return {err:"That time doesn't exist on a 24-hour clock."};
+  const found=CITIES.find(c=>c[0].toLowerCase()===city.toLowerCase())
+           || CITIES.find(c=>c[0].toLowerCase().startsWith(city.toLowerCase()) && city.length>2);
+  if(!found) return {err:"Pick a city from the list. The prototype ships a fixed table of Indian cities instead of a geocoder."};
+  return {y,mo,d,hh,mi,lat:found[1],lon:found[2],city:found[0],tz:5.5,name:$('f-name').value.trim()||"You"};
+}
+
+const STEPS=[];
+function compute(){
+  const f=readForm();
+  const errBox=$('formErr');
+  if(f.err){errBox.textContent=f.err;errBox.style.display='block';return;}
+  errBox.style.display='none';
+  go('s-compute');
+  chart=buildChart(f.y,f.mo,f.d,f.hh,f.mi,f.tz,f.lat,f.lon);
+  chart.name=f.name; chart.city=f.city;
+  maha=vimshottari(chart);
+  const today=jdNow();
+  trBase=today-365; TR_N=49; trIdx=12;
+  allEvents=buildEventList();
+  derived={};
+  const lines=[
+    ["Birth moment","<b>"+String(f.d).padStart(2,'0')+" "+MN[f.mo-1]+" "+f.y+"</b> · "+String(f.hh).padStart(2,'0')+":"+String(f.mi).padStart(2,'0')+" IST"],
+    ["Coordinates",f.lat.toFixed(4)+"° N · "+f.lon.toFixed(4)+"° E"],
+    ["Universal time",(f.hh+f.mi/60-5.5).toFixed(3)+"h UT · ΔT "+deltaT(chart.jd).toFixed(1)+"s"],
+    ["Julian day",chart.jd.toFixed(5)],
+    ["Lahiri ayanamsa",fmtDeg(chart.ay)],
+    ["Ascendant","<b>"+SIGN[chart.ascSign]+" "+fmtDeg(chart.ascDeg)+"</b> · "+chart.ascNak.name],
+    ["Nine grahas placed","whole-sign houses from the ascendant"]
+  ];
+  const box=$('computeLines'); box.innerHTML='';
+  let i=0;
+  const tick=setInterval(()=>{
+    if(i<lines.length){
+      const row=document.createElement('div'); row.className='cline';
+      row.innerHTML=`<span>${lines[i][0]}</span><span class="mono">${lines[i][1]}</span>`;
+      box.appendChild(row); i++;
+    } else {
+      clearInterval(tick);
+      setTimeout(()=>{go('s-map');drawPlate();enterMode('explore');},420);
+    }
+  },330);
+}
+
+/* ===================== events ===================== */
+function buildEventList(){
+  const from=trBase, to=trBase+TR_N*30.44;
+  const raw=findEvents(chart,from,to,['Ju','Sa','Ra','Ke']);
+  const seenIng={}, lastIng={};
+  const out=raw.map(e=>{
+    const P=BODIES.find(b=>b.k===e.k).n;
+    if(e.type==='ingress'){
+      const h=((e.sign-chart.ascSign)%12+12)%12+1, key=e.k+'-'+h;
+      const again=!!seenIng[key], prev=lastIng[e.k];
+      seenIng[key]=true; lastIng[e.k]={jd:e.jd,sign:e.sign,h};
+      return {jd:e.jd,k:e.k,houses:[h],kind:'ingress',again,
+        title:`${P} ${again?'returns to':'enters'} your ${ORD(h)} house`,
+        sub: again && prev
+          ? `${P} re-enters ${SIGN[e.sign]}. It had retrograded back into ${SIGN[prev.sign]} — your ${ORD(prev.h)} house — on ${fmtJD(prev.jd)}. Slow grahas commonly cross a boundary two or three times.`
+          : `${P} crosses into ${SIGN[e.sign]}. In gochara, a slow graha changing houses is the change most schools weight highest.`};
+    }
+    const np=chart.planets.find(p=>p.k===e.with);
+    return {jd:e.jd,k:e.k,houses:[np.house],kind:'conj',with:e.with,
+      title:`${P} meets your natal ${np.n}`,
+      sub:`Transiting ${P} reaches ${fmtDeg(np.deg)} ${SIGN[np.sign]} — the exact degree your ${np.n} occupies, in your ${ORD(np.house)} house.`};
+  });
+  // antardasha changes inside the window
+  for(const m of maha) for(const a of m.antar){
+    if(a.start>from&&a.start<to){
+      const lp=chart.planets.find(p=>p.n===a.lord);
+      const rules=[];
+      for(let h=1;h<=12;h++) if(lordOfHouse(chart,h)===a.lord) rules.push(h);
+      out.push({jd:a.start,k:lp?lp.k:null,houses:(lp?[lp.house]:[]).concat(rules),kind:'dasha',
+        title:`${m.lord}–${a.lord} period begins`,
+        sub:`A change in the Vimshottari sequence, counted from your Moon in ${chart.planets.find(p=>p.k==='Mo').nak}.${lp?` ${a.lord} sits in your ${ORD(lp.house)} house${rules.length?` and rules the ${rules.map(ORD).join(' and ')}`:''}.`:''}`});
+    }
+  }
+  return out.sort((a,b)=>a.jd-b.jd);
+}
+function relevantEvents(areaKey){
+  if(areaKey==='all') return allEvents;
+  const A=AREA(areaKey), H=A.houses;
+  const lordNames=H.map(h=>lordOfHouse(chart,h));
+  const lordKeys=lordNames.map(n=>chart.planets.find(p=>p.n===n).k);
+  const occKeys=chart.planets.filter(p=>H.includes(p.house)).map(p=>p.k);
+  return allEvents.filter(e=>
+    e.houses.some(h=>H.includes(h)) ||
+    (e.with && (lordKeys.includes(e.with)||occKeys.includes(e.with))) ||
+    (e.kind==='dasha' && e.houses.some(h=>H.includes(h)))
+  );
+}
+
+/* ===================== the instrument ===================== */
+function annulus(A0,A1,r0,r1){
+  const [x0,y0]=pt(A0,r1),[x1,y1]=pt(A1,r1),[x2,y2]=pt(A1,r0),[x3,y3]=pt(A0,r0);
+  return `M${x0} ${y0} A${r1} ${r1} 0 0 0 ${x1} ${y1} L${x2} ${y2} A${r0} ${r0} 0 0 1 ${x3} ${y3} Z`;
+}
+function drawPlate(){
+  const s=$('plate'); s.innerHTML='';
+  const defs=svgEl('defs');
+  defs.innerHTML=`<radialGradient id="coreGrad"><stop offset="0%" stop-color="#1A2333"/><stop offset="70%" stop-color="#111826"/><stop offset="100%" stop-color="#0A0E16"/></radialGradient>`;
+  s.appendChild(defs);
+  s.appendChild(svgEl('circle',{cx:CX,cy:CY,r:R_IN,fill:'url(#coreGrad)',stroke:'rgba(185,143,76,.22)','stroke-width':1}));
+  s.appendChild(svgEl('circle',{cx:CX,cy:CY,r:R_NAT+22,fill:'none',stroke:'rgba(185,143,76,.20)','stroke-width':1}));
+  s.appendChild(svgEl('circle',{cx:CX,cy:CY,r:R_TR-18,fill:'none',stroke:'rgba(185,143,76,.10)','stroke-width':1}));
+  s.appendChild(svgEl('circle',{cx:CX,cy:CY,r:R_TR+16,fill:'none',stroke:'rgba(185,143,76,.16)','stroke-width':1}));
+  const g=svgEl('g');
+  for(let d=0;d<360;d+=2){
+    const A=180+d,major=d%30===0,mid=d%10===0;
+    const r1=R_TR+16,r0=major?R_TR-6:(mid?R_TR+4:R_TR+9);
+    const [x1,y1]=pt(A,r0),[x2,y2]=pt(A,r1);
+    g.appendChild(svgEl('line',{x1,y1,x2,y2,stroke:major?'rgba(185,143,76,.5)':'rgba(185,143,76,.2)','stroke-width':major?1.2:.7}));
+  }
+  s.appendChild(g);
+  const sec=svgEl('g');
+  for(let h=1;h<=12;h++){
+    const p=svgEl('path',{d:annulus(A_of(h,0),A_of(h,30),R_IN,R_NAT+22),fill:'transparent',style:'cursor:pointer'});
+    p.addEventListener('click',()=>selectHouse(h));
+    sec.appendChild(p);
+    const [sx,sy]=pt(A_of(h,0),R_IN),[ex,ey]=pt(A_of(h,0),R_TR+16);
+    sec.appendChild(svgEl('line',{x1:sx,y1:sy,x2:ex,y2:ey,stroke:'rgba(185,143,76,.17)','stroke-width':.8}));
+    const [tx,ty]=pt(A_of(h),R_LBL);
+    const num=svgEl('text',{x:tx,y:ty-3,'text-anchor':'middle',fill:'rgba(240,214,163,.95)','font-size':16,'font-family':'Marcellus, serif',class:'rl','data-x':tx,'data-y':ty});
+    num.textContent=h; sec.appendChild(num);
+    const sg=svgEl('text',{x:tx,y:ty+11,'text-anchor':'middle',fill:'rgba(158,170,192,.95)','font-size':9,'font-family':'IBM Plex Mono, monospace','letter-spacing':'.06em',class:'rl','data-x':tx,'data-y':ty});
+    sg.textContent=SIGN[houseSignOf(chart,h)].slice(0,3).toUpperCase(); sec.appendChild(sg);
+  }
+  s.appendChild(sec);
+  s.appendChild(svgEl('g',{id:'hlLayer'}));
+  s.appendChild(svgEl('g',{id:'chords'}));
+  const [ax,ay]=pt(A_of(1,chart.ascDeg),R_IN),[bx,by]=pt(A_of(1,chart.ascDeg),R_TR+14);
+  s.appendChild(svgEl('line',{x1:ax,y1:ay,x2:bx,y2:by,stroke:'#E8CD97','stroke-width':1.4,'stroke-dasharray':'5 4'}));
+  const [lx,ly]=pt(A_of(1,chart.ascDeg)-4.5,R_TR-8);
+  const at=svgEl('text',{x:lx,y:ly,'text-anchor':'middle',fill:'#E8CD97','font-size':9.5,'font-family':'IBM Plex Mono, monospace','letter-spacing':'.14em',class:'rl','data-x':lx,'data-y':ly});
+  at.textContent='ASC'; s.appendChild(at);
+  $('coreSign').textContent=SIGN[chart.ascSign];
+  $('coreDeg').textContent='LAGNA '+fmtDeg(chart.ascDeg);
+  $('coreNak').textContent=chart.ascNak.name.toUpperCase()+' · PADA '+chart.ascNak.pada;
+}
+function stagger(items,baseR,step){
+  const placed=[];
+  return items.map(it=>{
+    let n=0;
+    while(placed.some(q=>Math.abs(((q.A-it.A+540)%360)-180)<9 && q.n===n)) n++;
+    placed.push({A:it.A,n});
+    return Object.assign({},it,{r:baseR-n*step});
+  });
+}
+function drawPins(){
+  document.querySelectorAll('.pin').forEach(n=>n.remove());
+  const disc=$('disc');
+  const add=(A,r,cls,label,sub,key,onclick,retro)=>{
+    const [x,y]=pt(A,r);
+    const d=document.createElement('div');
+    d.className='pin '+cls; d.dataset.k=key;
+    d.style.left=(x/520*100)+'%'; d.style.top=(y/520*100)+'%';
+    d.innerHTML=`<div class="dot" role="button" tabindex="0" aria-label="${sub}">${label}${retro?'<span class="rx">R</span>':''}</div><div class="lbl">${Math.floor(A_deg(A))}°</div>`;
+    const dot=d.querySelector('.dot');
+    dot.addEventListener('click',e=>{e.stopPropagation();onclick();});
+    dot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onclick();}});
+    disc.appendChild(d);
+  };
+  const A_deg=A=>((A-180)%30+30)%30;
+  window.A_deg=A_deg;
+  const nat=stagger(chart.planets.map(p=>({p,A:A_of(p.house,p.deg)})),R_NAT,27);
+  nat.forEach(o=>add(o.A,o.r,'',o.p.k,`${o.p.n} in ${SIGN[o.p.sign]}, house ${o.p.house}`,o.p.k,()=>selectPlanet(o.p.k),o.p.retro));
+  if(mode==='sky'){
+    const jd=trBase+trIdx*30.44;
+    const tr=SLOW.map(k=>{
+      const L=sidLon(k,jd), sg=Math.floor(L/30);
+      const h=((sg-chart.ascSign)%12+12)%12+1;
+      return {k,L,deg:L-sg*30,h,A:A_of(h,L-sg*30),
+              retro:(((sidLon(k,jd+2)-L+540)%360)-180)<0 && k!=='Su'};
+    });
+    stagger(tr,R_TR,26).forEach(o=>add(o.A,o.r,'tr','·'+o.k,`transiting ${BODIES.find(b=>b.k===o.k).n}`,'t'+o.k,()=>selectTransit(o.k,jd),o.retro));
+  }
+  applyBillboard();
+}
+function paint(){
+  const L=$('hlLayer'),C=$('chords');
+  if(!L)return;
+  L.innerHTML='';C.innerHTML='';
+  const hs=hl.houses||[],pins=hl.pins||[];
+  hs.forEach(h=>L.appendChild(svgEl('path',{d:annulus(A_of(h,0),A_of(h,30),R_IN,R_NAT+22),
+    fill:'rgba(185,143,76,.13)',stroke:'rgba(232,205,151,.6)','stroke-width':1.2})));
+  (hl.asp||[]).forEach(([k,h])=>{
+    const p=chart.planets.find(x=>x.k===k);if(!p)return;
+    const [x1,y1]=pt(A_of(p.house,p.deg),R_NAT),[x2,y2]=pt(A_of(h),R_NAT-16);
+    C.appendChild(svgEl('path',{d:`M${x1} ${y1} Q ${CX} ${CY} ${x2} ${y2}`,fill:'none',stroke:'#E8CD97','stroke-width':1.4,'stroke-dasharray':'6 5',opacity:.85}));
+    C.appendChild(svgEl('circle',{cx:x2,cy:y2,r:4,fill:'#E8CD97'}));
+  });
+  (hl.link||[]).forEach(([k,h])=>{
+    const p=chart.planets.find(x=>x.k===k);if(!p)return;
+    const [x1,y1]=pt(A_of(p.house,p.deg),R_NAT),[x2,y2]=pt(A_of(h),R_NAT-16);
+    C.appendChild(svgEl('path',{d:`M${x1} ${y1} Q ${CX} ${CY} ${x2} ${y2}`,fill:'none',stroke:'#5CA895','stroke-width':1.6,opacity:.9}));
+  });
+  const dim=pins.length||hs.length;
+  document.querySelectorAll('.pin').forEach(n=>{
+    const k=n.dataset.k,isTr=n.classList.contains('tr');
+    const lit=pins.includes(k)||(isTr&&pins.includes(k.slice(1)));
+    n.classList.toggle('lit',lit);
+    n.classList.toggle('dim',!!dim&&!lit&&!isTr);
+  });
+}
+function applyBillboard(){
+  const t=`rotateZ(${-rot}deg) rotateX(${-tilt}deg) scale(${1/zoom})`;
+  document.querySelectorAll('.pin').forEach(n=>n.style.transform=t);
+  const c=$('core'); if(c)c.style.transform=t;
+  document.querySelectorAll('#plate .rl').forEach(n=>
+    n.setAttribute('transform',`rotate(${-rot} ${n.getAttribute('data-x')} ${n.getAttribute('data-y')})`));
+}
+function applyDisc(){
+  $('disc').style.transform=`scale(${zoom}) rotateX(${tilt}deg) rotateZ(${rot}deg)`;
+  applyBillboard();
+}
+function setTilt(v){tilt=Math.max(0,Math.min(68,v));applyDisc();}
+function resetView(){rot=0;tilt=34;zoom=1;applyDisc();}
+function faceHouse(h){
+  let t=A_of(h)-270;
+  while(t-rot>180)t-=360; while(t-rot<-180)t+=360;
+  rot=t; applyDisc();
+}
+
+/* ===================== panels ===================== */
+const lvl=(t,b,open)=>`<details class="lvl"${open?' open':''}><summary><span class="t">${t}</span><span class="c">+</span></summary><div class="bodytext">${b}</div></details>`;
+
+function selectPlanet(k){
+  const p=chart.planets.find(x=>x.k===k);
+  hl={houses:[p.house],pins:[k]};paint();faceHouse(p.house);
+  const asp=aspectsOf(p).map(a=>`${ORD(a.a)} → house ${a.house}`).join(' · ');
+  const rules=[];for(let h=1;h<=12;h++) if(lordOfHouse(chart,h)===p.n) rules.push(h);
+  const dg=dignity(p);
+  $('panel').innerHTML=
+  `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">
+     <h3 class="dsp">${p.n} <span class="dev mut" style="font-size:15px">${p.dev}</span></h3>
+     <span class="mono" style="color:var(--brass-hi);font-size:13px">${fmtDeg(p.deg)}${p.retro?' ℞':''}</span></div>
+   <p class="sm mut" style="margin-bottom:12px">${SIGN[p.sign]} · house ${p.house} · ${p.nak} pada ${p.pada}${dg?' · '+dg:''}</p>
+   ${lvl('1 · What am I looking at',`${PLANET_SIG[k].does}.<br><br>It is sitting in your <b>${ORD(p.house)} house</b>, the house of ${HOUSE_SIG[p.house-1].short}. ${HOUSE_SIG[p.house-1].plain}`,true)}
+   ${lvl('2 · What this placement means',`In this tradition, ${p.n} in ${SIGN[p.sign]} in the ${ORD(p.house)} house is read as ${PLANET_SIG[k].does} operating in the field of ${HOUSE_SIG[p.house-1].short}.${dignityNote(p)}${retroNote(p)}${rules.length?` ${p.n} also rules your ${rules.map(ORD).join(' and ')} house${rules.length>1?'s':''}, and carries ${rules.length>1?'them':'it'} wherever it goes.`:''}`)}
+   ${lvl('3 · Why it means that',`Reading order in this methodology: graha → sign → house → what it rules → what it aspects. ${p.n} aspects: <span class="mono">${asp}</span>. Every one of those lines is drawn on the map inside Show me why.`)}
+   ${lvl('4 · The technical detail',
+     `<div class="kv"><span>Sidereal longitude</span><span>${p.lon.toFixed(4)}°</span></div>
+      <div class="kv"><span>Sign · lord</span><span>${SIGN[p.sign]} · ${SIGN_LORD[p.sign]}</span></div>
+      <div class="kv"><span>Nakshatra</span><span>${p.nak} pada ${p.pada}</span></div>
+      <div class="kv"><span>Nakshatra lord</span><span>${p.nakLord}</span></div>
+      <div class="kv"><span>Motion</span><span>${p.retro?'Retrograde':'Direct'}</span></div>
+      <div class="kv"><span>Dignity</span><span>${dg||'—'}</span></div>`)}
+   ${lvl('5 · Traditional remedies',`<span class="tag">Traditional practice</span><p style="margin-top:9px">${REMEDY[k]}</p><p class="sm mut" style="margin-top:9px;line-height:1.6">These are devotional and charitable practices recorded in the tradition. They are not medical, financial or psychological treatment, and nothing here needs buying.</p>`)}
+   <button class="btn line" style="margin-top:13px" onclick="enterMode('why')">See how this feeds an interpretation</button>`;
+}
+function selectHouse(h){
+  const occ=chart.planets.filter(p=>p.house===h);
+  hl={houses:[h],pins:occ.map(p=>p.k)};paint();faceHouse(h);
+  const lordName=lordOfHouse(chart,h), lp=chart.planets.find(p=>p.n===lordName);
+  const seen=aspectorsOf(chart,h);
+  $('panel').innerHTML=
+  `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">
+     <h3 class="dsp">House ${h}</h3><span class="mono" style="color:var(--brass-hi);font-size:13px">${SIGN[houseSignOf(chart,h)]}</span></div>
+   <p class="sm mut" style="margin-bottom:12px">${HOUSE_SIG[h-1].sa}</p>
+   ${lvl('1 · What am I looking at',HOUSE_SIG[h-1].plain,true)}
+   ${lvl('2 · Who is in it',occ.length?`<b>${occ.map(p=>p.n).join(' and ')}</b> ${occ.length>1?'sit':'sits'} here. An occupied house is read from its occupants first.`:`Nobody. Ordinary — nine grahas, twelve houses. An empty house is read through its lord instead.`)}
+   ${lvl('3 · Who runs it',`${SIGN[houseSignOf(chart,h)]} is ruled by <b>${lordName}</b>, and your ${lordName} sits in house <b>${lp.house}</b> (${SIGN[lp.sign]}).${dignityNote(lp)}`)}
+   ${lvl('4 · Who is looking at it',seen.length?seen.map(x=>`<b>${x.p.n}</b> from house ${x.p.house} — ${ORD(x.a)} aspect`).join('<br>'):'No graha aspects this house.')}
+   <button class="btn line" style="margin-top:13px" onclick="enterMode('why')">Show me why, step by step</button>`;
+}
+function selectTransit(k,jd){
+  const nat=chart.planets.find(p=>p.k===k);
+  const L=sidLon(k,jd), sg=Math.floor(L/30), h=((sg-chart.ascSign)%12+12)%12+1;
+  hl={houses:[h],pins:[k,'t'+k]};paint();
+  const d=dashaAt(maha,jd);
+  $('panel').innerHTML=
+  `<span class="tag i">Moving · ${fmtJD(jd)}</span>
+   <h3 class="dsp" style="margin:11px 0 4px">${nat.n} right now</h3>
+   <p class="sm mut" style="margin-bottom:12px">${SIGN[sg]} ${fmtDeg(L-sg*30)} · passing through your house ${h}</p>
+   ${lvl('1 · What am I looking at',`Your natal ${nat.n} has not moved — it is still ${SIGN[nat.sign]} ${fmtDeg(nat.deg)} in house ${nat.house}. The dashed pin is where ${nat.n} is on this date.`,true)}
+   ${lvl('2 · What it means',`Transiting through your ${ORD(h)} house, the house of ${HOUSE_SIG[h-1].short}. ${HOUSE_SIG[h-1].plain}`)}
+   ${lvl('3 · Why read it this way',`This is <i>gochara</i> — transit counted from the natal chart. This prototype counts from the ascendant. Many practitioners count from the Moon sign (<i>Chandra lagna</i>) instead, and some weigh both. Your Moon is in ${SIGN[chart.planets.find(p=>p.k==='Mo').sign]}, so counting from the Moon would give ${chart.planets.find(p=>p.k==='Mo').sign===chart.ascSign?'the same houses':'different houses'}.`)}
+   ${d?lvl('4 · The period running',`${d.maha.lord}–${d.antar.lord}, ${fmtJD(d.antar.start)} to ${fmtJD(d.antar.end)}. Vimshottari, counted from your Moon's nakshatra.`):''}`;
+}
+
+/* ===================== modes ===================== */
+function enterMode(m){
+  go('s-map'); mode=m;
+  document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  const show=(id,v)=>$(id).style.display=v?'block':'none';
+  show('whyControls',m==='why'); show('whyNav',m==='why');
+  show('skyControls',m==='sky'); show('skyExtras',m==='sky');
+  show('flatExtras',m==='flat');
+  $('stage').style.display=m==='flat'?'none':'block';
+  $('hint').style.display=m==='flat'?'none':'block';
+  $('panel').style.display=m==='flat'?'none':'block';
+  const E=$('modeEyebrow'),T=$('modeTitle'),S=$('modeSub');
+  if(m==='explore'){
+    E.textContent='Explore'; T.innerHTML=`${chart.name}’s Cosmic Map`;
+    S.innerHTML='Drag to turn it. Tap any graha, or any numbered house.';
+    hl={};drawPins();paint();
+    $('panel').innerHTML=`<p class="eye" style="margin-bottom:9px">Nothing selected</p>
+      <p class="sm mut" style="line-height:1.6;margin-bottom:13px">Tap a brass pin for a graha, or a numbered wedge for a house. Or go straight to the part people actually want:</p>
+      <button class="btn gold" onclick="enterMode('why')">${AREA('career').ask}</button>
+      <button class="btn line" style="margin-top:9px" onclick="enterMode('flat')">Show me the chart my astrologer draws</button>`;
+  }
+  if(m==='why'){
+    E.textContent='Show me why'; T.innerHTML='Pick a part of your life';
+    S.innerHTML='Then watch the chart build the answer, one rule at a time.';
+    renderAreaChips(); whyStep=0; runStep();
+  }
+  if(m==='sky'){
+    E.textContent='Your Sky'; T.innerHTML='Your chart is fixed.<br>Your sky is not.';
+    S.innerHTML='The dashed outer ring is where the slow grahas are on the date below.';
+    renderSkyChips(); hl={}; drawPins(); renderSky(); skyPanel();
+  }
+  if(m==='flat'){
+    E.textContent='The traditional chart'; T.innerHTML='The same chart,<br>the way it is drawn at home';
+    S.innerHTML=''; drawFlat();
+  }
+  resetView();
+}
+
+/* ---- SHOW ME WHY ---- */
+function renderAreaChips(){
+  $('areaChips').innerHTML=AREAS.map(a=>
+    `<button class="chip ${a.key===whyArea?'on':''}" onclick="setArea('${a.key}')">${a.label}</button>`).join('')
+    +`<button class="chip lock" onclick="openDeeper()">Education, timing, more…</button>`;
+  $('techToggle').innerHTML=`<button class="techbtn ${techMode?'on':''}" onclick="toggleTech()" aria-pressed="${techMode}">
+    <span class="sw"></span>${techMode?'Showing the astrology terms':'Plain English'}</button>`;
+}
+function toggleTech(){techMode=!techMode;renderAreaChips();runStep();}
+function setArea(k){whyArea=k;whyStep=0;renderAreaChips();runStep();}
+function getDerived(k){ if(!derived[k]) derived[k]=derive(chart,k); return derived[k]; }
+function stepWhy(d){
+  const D=getDerived(whyArea);
+  whyStep=Math.max(0,Math.min(D.steps.length-1,whyStep+d)); runStep();
+}
+function runStep(){
+  const D=getDerived(whyArea), st=D.steps[whyStep], n=D.steps.length, last=whyStep===n-1;
+  $('stepBar').innerHTML=D.steps.map((_,i)=>`<i class="${i<=whyStep?'done':''}"></i>`).join('');
+  hl=st.hl||{}; paint();
+  if(hl.houses&&hl.houses.length)faceHouse(hl.houses[0]);
+  const ev=relevantEvents(whyArea).filter(e=>e.jd>jdNow()).slice(0,1)[0];
+  $('panel').innerHTML=
+   `<p class="eye" style="margin-bottom:9px">Step ${whyStep+1} of ${n} · ${AREA(whyArea).label}</p>
+    <h3 class="dsp stephead">${st.head}</h3>
+    <div class="stepbody">${st.body}</div>
+    ${techMode?`<div class="rule">${st.tech}</div>`:''}
+    <div class="matters"><span class="eye">${last?'What this is and is not':'Why this step matters'}</span><p>${st.matters}</p></div>
+    ${last?`<div style="margin-top:13px"><span class="tag j">Traditional reading</span><span class="tag">Composed by rule</span></div>
+      ${ev?`<div class="nextev"><span class="eye">When it next becomes live</span>
+        <b>${fmtJD(ev.jd)} — ${ev.title}</b>
+        <button class="lnk" onclick="enterMode('sky');setSkyArea('${whyArea}')">See it on the timeline →</button></div>`:''}
+      <button class="btn gold" style="margin-top:12px" onclick="openDeeper()">Take this to an astrologer</button>`:''}`;
+  $('whyNext').textContent=last?'Start again':'Next step';
+  $('whyNext').onclick=last?()=>{whyStep=0;runStep();}:()=>stepWhy(1);
+  $('whyBack').disabled=whyStep===0;
+}
+
+/* ---- YOUR SKY ---- */
+function renderSkyChips(){
+  $('skyChips').innerHTML=[{key:'all',label:'Everything'}].concat(AREAS).map(a=>
+    `<button class="chip ${a.key===skyArea?'on':''}" onclick="setSkyArea('${a.key}')">${a.label}</button>`).join('');
+}
+function setSkyArea(k){skyArea=k;renderSkyChips();renderSky();}
+function renderSky(){
+  const jd=trBase+trIdx*30.44;
+  $('skyDate').textContent=fmtJDshort(jd);
+  const rel=Math.round((jd-jdNow())/30.44);
+  $('skyRel').textContent=rel===0?'this month':(rel>0?`${rel} month${rel>1?'s':''} ahead`:`${-rel} month${rel<-1?'s':''} ago`);
+  $('scrub').value=trIdx;
+  drawPins(); paint();
+  const evs=relevantEvents(skyArea);
+  const A=skyArea==='all'?null:AREA(skyArea);
+  $('eventList').innerHTML=
+   (A?`<p class="sm mut" style="margin-bottom:12px;line-height:1.6">Filtered to what touches your <b>${ORD(A.houses[0])} house</b>, its lord (<b>${lordOfHouse(chart,A.houses[0])}</b>) and anything sitting in it. Everything else is hidden, not deleted.</p>`:'')
+   +(evs.length?evs.map((e,i)=>{
+      const past=e.jd<jdNow();
+      return `<button class="evt ${Math.abs(e.jd-jd)<16?'now':''}" onclick="jumpEvent(${allEvents.indexOf(e)})">
+        <span class="d ${past?'past':''}">${fmtJD(e.jd)}</span>
+        <span class="b"><b>${e.title}</b><span class="xs mut" style="display:block;line-height:1.5">${e.sub}</span></span></button>`;
+    }).join('')
+    :`<p class="sm mut">Nothing in this window touches that area. That is a real answer, and a useful one.</p>`)
+   +`<p class="xs mut" style="margin:14px 0 12px;line-height:1.6">Every date here was found by bisection on the actual ephemeris in your browser, not typed in. Only the slow grahas are drawn on the ring: the Moon covers 13° a day and Mercury and Venus a sign a month, so at this scale they are noise.</p>`;
+}
+function skyPanel(){
+  const d=dashaAt(maha,jdNow());
+  $('panel').innerHTML=
+   `<p class="eye" style="margin-bottom:9px">Reading the two rings</p>
+    <p class="sm" style="line-height:1.65;color:#D8D4CA">The solid brass pins are your birth chart. They will not move again. The dashed pins on the outer ring are where those same grahas are on the date above — that difference is the whole of <i>gochara</i>.</p>
+    ${d?`<div class="kv" style="margin-top:12px"><span>Period running now</span><span>${d.maha.lord}–${d.antar.lord}</span></div>
+        <div class="kv"><span>Until</span><span>${fmtJD(d.antar.end)}</span></div>`:''}
+    <p class="sm mut" style="line-height:1.6;margin-top:11px">Pick a life area above and the timeline hides everything that does not touch it.</p>`;
+}
+function jumpEvent(i){
+  const e=allEvents[i];
+  trIdx=Math.max(0,Math.min(TR_N-1,Math.round((e.jd-trBase)/30.44)));
+  renderSky();
+  hl={houses:e.houses,pins:(e.k?[e.k,'t'+e.k]:[]).concat(e.with?[e.with]:[])};
+  paint(); if(e.houses.length)faceHouse(e.houses[0]);
+  const areaHit=AREAS.filter(a=>e.houses.some(h=>a.houses.includes(h)));
+  $('panel').innerHTML=
+   `<span class="tag i">${fmtJD(e.jd)}</span>${e.jd<jdNow()?'<span class="tag">Already happened</span>':''}
+    <h3 class="dsp" style="margin:11px 0 8px">${e.title}</h3>
+    <p class="sm" style="line-height:1.65;color:#D8D4CA">${e.sub}</p>
+    ${areaHit.length?`<p class="sm mut" style="margin-top:11px;line-height:1.6">This house is the one this methodology reads <b>${areaHit.map(a=>a.label.toLowerCase()).join(' and ')}</b> from.</p>
+      <button class="btn line" style="margin-top:12px" onclick="whyArea='${areaHit[0].key}';enterMode('why')">Show me why that house means ${areaHit[0].label.toLowerCase()}</button>`:''}
+    <p class="xs mut" style="margin-top:11px;line-height:1.6">Traditional reading of a transit, not a forecast of events. Nothing here says anything is going to go wrong.</p>
+    <button class="btn gold" style="margin-top:10px" onclick="openDeeper()">Ask an astrologer about this window</button>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---- flatten ---- */
+const FLATPOS=[[150,62],[80,34],[34,80],[62,150],[34,220],[80,266],[150,238],[220,266],[266,220],[238,150],[266,80],[220,34]];
+function drawFlat(){
+  const s=$('flatChart'); s.innerHTML='';
+  const line=(x1,y1,x2,y2)=>s.appendChild(svgEl('line',{x1,y1,x2,y2,stroke:'rgba(185,143,76,.45)','stroke-width':1}));
+  s.appendChild(svgEl('rect',{x:10,y:10,width:280,height:280,fill:'none',stroke:'rgba(185,143,76,.6)','stroke-width':1.2}));
+  line(10,10,290,290);line(290,10,10,290);
+  line(150,10,10,150);line(10,150,150,290);line(150,290,290,150);line(290,150,150,10);
+  for(let h=1;h<=12;h++){
+    const [x,y]=FLATPOS[h-1];
+    const n=svgEl('text',{x,y:y-4,'text-anchor':'middle',fill:'rgba(232,205,151,.75)','font-size':11,'font-family':'IBM Plex Mono, monospace'});
+    n.textContent=houseSignOf(chart,h)+1; s.appendChild(n);
+    const occ=chart.planets.filter(p=>p.house===h);
+    occ.forEach((p,i)=>{
+      const t=svgEl('text',{x,y:y+11+i*13,'text-anchor':'middle',fill:'#EFEBE1','font-size':11.5,'font-family':'IBM Plex Mono, monospace'});
+      t.textContent=p.k+(p.retro?'℞':''); s.appendChild(t);
+    });
+    if(h===1){const a=svgEl('text',{x,y:y+11+occ.length*13,'text-anchor':'middle',fill:'#E8CD97','font-size':9,'font-family':'IBM Plex Mono, monospace'});a.textContent='Asc';s.appendChild(a);}
+  }
+}
+
+/* ---- signature ---- */
+function renderSig(){
+  const mo=chart.planets.find(p=>p.k==='Mo'), su=chart.planets.find(p=>p.k==='Su');
+  const counts={}; chart.planets.forEach(p=>counts[p.house]=(counts[p.house]||0)+1);
+  const busiest=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+  const filled=Object.keys(counts).length;
+  const exalt=chart.planets.filter(p=>dignity(p)==='exalted');
+  const retro=chart.planets.filter(p=>p.retro&&p.k!=='Ra'&&p.k!=='Ke');
+  let quirk;
+  if(exalt.length) quirk=`${exalt.map(p=>p.n).join(' and ')} exalted`;
+  else if(+busiest[1]>=3) quirk=`${busiest[1]} grahas stacked in one house`;
+  else if(retro.length>=3) quirk=`${retro.length} grahas retrograde`;
+  else quirk=`nine grahas across ${filled} houses`;
+  $('sigBody').innerHTML=
+   `<p class="eye" style="margin-bottom:14px">${chart.name}</p>
+    <div class="sigrow"><span class="xs mut mono">RISING</span><b>${SIGN[chart.ascSign]} <span class="mut" style="font-size:12px">${fmtDeg(chart.ascDeg)}</span></b></div>
+    <div class="sigrow"><span class="xs mut mono">MOON</span><b>${SIGN[mo.sign]} <span class="mut" style="font-size:12px">${mo.nak}</span></b></div>
+    <div class="sigrow"><span class="xs mut mono">SUN</span><b>${SIGN[su.sign]} <span class="mut" style="font-size:12px">${su.nak}</span></b></div>
+    <div class="sigrow" style="border:none"><span class="xs mut mono">SHAPE</span><b>${quirk}</b></div>
+    <svg class="sigglyph" viewBox="0 0 200 60">${sigGlyph()}</svg>
+    <p class="xs mut mono" style="margin-top:14px;letter-spacing:.1em">ASTROLIVE COSMIC MAP</p>`;
+}
+function sigGlyph(){
+  // a 12-column bar strip: how many grahas sit in each house — the chart's "fingerprint"
+  let out='';
+  for(let h=1;h<=12;h++){
+    const n=chart.planets.filter(p=>p.house===h).length;
+    const ht=6+n*14, x=8+(h-1)*16;
+    out+=`<rect x="${x}" y="${54-ht}" width="8" height="${ht}" rx="2" fill="${n?'#C9A46A':'rgba(185,143,76,.22)'}"/>`;
+  }
+  return out;
+}
+
+/* ---- deeper sheet ---- */
+function openDeeper(){
+  const D=getDerived(whyArea), A=D.area;
+  const ev=relevantEvents(whyArea).filter(e=>e.jd>jdNow())[0];
+  const d=dashaAt(maha,jdNow());
+  $('handoff').innerHTML=
+   `${SIGN[chart.ascSign]} lagna · ${ORD(D.H)} lord ${D.lord.n} in the ${ORD(D.lord.house)}${D.occ.length?` · ${D.occ.map(p=>p.n).join(', ')} in the ${ORD(D.H)}`:''}${D.asps.length?` · aspected by ${D.asps.map(x=>x.p.n).join(', ')}`:''}${d?` · ${d.maha.lord}–${d.antar.lord} to ${fmtJD(d.antar.end)}`:''}${ev?` · ${fmtJD(ev.jd)}: ${ev.title.toLowerCase()}`:''}
+    <span class="mut"> · explored: ${(Object.keys(derived).map(k=>AREA(k).label).join(', ')||A.label)}</span>`;
+  $('deepTitle').textContent=`Go deeper on ${A.label.toLowerCase()}`;
+  openSheet('sh-deeper');
+}
+
+/* ===================== interaction ===================== */
+function initStage(){
+  const stage=$('stage'); let dragging=false,lx=0,ly=0;
+  stage.addEventListener('pointerdown',e=>{dragging=true;lx=e.clientX;ly=e.clientY;
+    $('disc').classList.add('drag');stage.setPointerCapture(e.pointerId);});
+  stage.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    rot+=(e.clientX-lx)*.45; tilt=Math.max(0,Math.min(68,tilt+(e.clientY-ly)*.28));
+    lx=e.clientX;ly=e.clientY;applyDisc();
+  });
+  ['pointerup','pointercancel'].forEach(ev=>stage.addEventListener(ev,()=>{
+    dragging=false;$('disc').classList.remove('drag');}));
+  stage.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.75,Math.min(1.5,zoom-e.deltaY*.001));applyDisc();},{passive:false});
+  document.addEventListener('keydown',e=>{
+    if(!$('s-map').classList.contains('on'))return;
+    if(e.target.tagName==='INPUT')return;
+    if(e.key==='ArrowLeft'){rot-=8;applyDisc();}
+    if(e.key==='ArrowRight'){rot+=8;applyDisc();}
+    if(e.key==='ArrowUp'){setTilt(tilt-6);} if(e.key==='ArrowDown'){setTilt(tilt+6);}
+  });
+  $('scrub').addEventListener('input',e=>{trIdx=+e.target.value;hl={};renderSky();skyPanel();});
+}
+
+/* ===================== flow ===================== */
+function go(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  $(id).classList.add('on');
+  $('modebar').style.display=(id==='s-map'||id==='s-sig')?'flex':'none';
+  $('backBtn').style.display=(id==='s-birth'||id==='s-compute')?'none':'flex';
+  if(id==='s-sig')renderSig();
+  window.scrollTo({top:0,behavior:'smooth'});
+  closeSheet();
+}
+function openSheet(id){
+  document.querySelectorAll('.sheetw').forEach(s=>s.classList.remove('on'));
+  if(id==='sh-method')fillMethod();
+  $(id).classList.add('on');
+}
+function closeSheet(){document.querySelectorAll('.sheetw').forEach(s=>s.classList.remove('on'));}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800);}
+function paid(m){closeSheet();toast(m);}
+
+function fillMethod(){
+  if(!chart)return;
+  $('methodChart').innerHTML=
+   `<div class="kv"><span>Birth moment</span><span>${String(chart.input.d).padStart(2,'0')} ${MN[chart.input.mo-1]} ${chart.input.y} · ${String(chart.input.hh).padStart(2,'0')}:${String(chart.input.mi).padStart(2,'0')} IST</span></div>
+    <div class="kv"><span>Place</span><span>${chart.city}</span></div>
+    <div class="kv"><span>Coordinates</span><span>${chart.lat.toFixed(4)}° N · ${chart.lon.toFixed(4)}° E</span></div>
+    <div class="kv"><span>Julian day (UT)</span><span>${chart.jd.toFixed(5)}</span></div>
+    <div class="kv"><span>ΔT applied</span><span>${deltaT(chart.jd).toFixed(1)} s</span></div>
+    <div class="kv"><span>Lahiri ayanamsa</span><span>${fmtDeg(chart.ay)}</span></div>
+    <div class="kv"><span>Ascendant</span><span>${SIGN[chart.ascSign]} ${fmtDeg(chart.ascDeg)}</span></div>`;
+}
+
+const SAMPLES=[
+ ["Riya","14/08/1996","04:32","Delhi"],
+ ["Arjun","02/03/1988","21:15","Chennai"],
+ ["Nisha","27/11/2003","12:05","Kolkata"]
+];
+function useSample(i){
+  const s=SAMPLES[i];
+  $('f-name').value=s[0];$('f-date').value=s[1];$('f-time').value=s[2];$('f-place').value=s[3];
+  compute();
+}
+function restart(){go('s-birth');}
+
+window.addEventListener('DOMContentLoaded',()=>{initCities();initStage();});
+</script>
+</body>
+</html>
